@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://smileydigitalhq.com/sitemap.xml

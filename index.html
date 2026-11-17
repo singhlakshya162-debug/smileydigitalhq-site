@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://smileydigitalhq.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff6b1f'/%3E%3Ccircle cx='11' cy='13' r='2' fill='%231b1b1b'/%3E%3Ccircle cx='21' cy='13' r='2' fill='%231b1b1b'/%3E%3Cpath d='M9.5 18.5c1.6 3 4 4.5 6.5 4.5s4.9-1.5 6.5-4.5' fill='none' stroke='%231b1b1b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smileydigitalhq.com/">
+<meta property="og:title" content="Smiley Digital">
+<meta property="og:description" content="New Meta ads for supplement brands, built from the ones already working.">
+<meta name="theme-color" content="#1b1b1b">
+<title>Smiley Digital</title>
+<meta name="description" content="Smiley Digital makes new Meta ads for supplement brands, built from the ads already working in their accounts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap">
+<style>
+/* Layout: a quiet monochrome editorial page set entirely in a monospace face. A wide moving "wall of ads" opens it,
+   then statement, services grid, about, numbered list of what we make, rules, FAQ and a large closing line. */
+:root{
+  --bg:#1b1b1b;
+  --panel:#222222;
+  --line:#343434;
+  --fg:#f1f1f1;
+  --muted:#9b9b9b;
+  --dim:#6d6d6d;
+  --accent:#ff6b1f;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.75;font-weight:400;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+p{margin:0}
+h1,h2,h3{font-weight:400;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+.muted{color:var(--muted)}
+.link{display:inline-flex;gap:10px;align-items:center;border-bottom:1px solid transparent;transition:border-color .2s,color .2s;font-size:.9rem}
+.link:hover{border-color:var(--fg)}
+.link .ar{color:var(--accent);transition:transform .2s}
+.link:hover .ar{transform:translateX(4px)}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:31}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.05rem}
+.brand svg{width:20px;height:20px}
+.top-r{display:flex;align-items:center;gap:28px;font-size:.85rem}
+.burger{width:34px;height:20px;display:grid;align-content:space-between;background:none;border:0;padding:0;cursor:pointer}
+.burger span{display:block;height:1px;background:var(--fg);transition:transform .3s,opacity .3s}
+.menu-open .burger span:nth-child(1){transform:translateY(9.5px) rotate(45deg)}
+.menu-open .burger span:nth-child(2){opacity:0}
+.menu-open .burger span:nth-child(3){transform:translateY(-9.5px) rotate(-45deg)}
+.overlay{position:fixed;inset:0;z-index:25;background:var(--bg);display:grid;align-content:center;padding:max(20px,env(safe-area-inset-left,0px));transform:translateY(-100%);transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.menu-open .overlay{transform:none}
+.overlay nav{max-width:1180px;width:100%;margin:0 auto;display:grid;gap:8px}
+.overlay a{font-size:clamp(2rem,6vw,4rem);line-height:1.25;display:flex;gap:24px;align-items:baseline;border-bottom:1px solid var(--line);padding-block:10px}
+.overlay a small{font-size:.8rem;color:var(--dim)}
+.overlay a:hover{color:var(--accent)}
+@media (max-width:640px){.top-r .tl{display:none}}
+
+/* hero: wall of ads */
+.hero{padding-bottom:0}
+.wall{position:relative;height:clamp(300px,52vw,520px);overflow:hidden;background:#161616;transform-origin:50% 0;will-change:transform}
+.wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,#161616 100%);pointer-events:none}
+.track{position:absolute;left:0;display:flex;gap:18px;width:max-content}
+.track.t1{top:6%}
+.track.t2{top:52%}
+.card{width:clamp(150px,17vw,210px);aspect-ratio:4/5;background:#262626;border:1px solid #303030;position:relative;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:8px;filter:grayscale(1)}
+.card.tall{aspect-ratio:9/16;width:clamp(110px,11vw,140px)}
+.card .lab{font-size:.62rem;color:#8a8a8a;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
+.card .hl{font-size:clamp(.78rem,1.2vw,.98rem);line-height:1.25;color:#e6e6e6;max-width:90%}
+.card .pk{position:absolute;bottom:9%;left:50%;width:32%;aspect-ratio:3/4;transform:translateX(-50%);background:linear-gradient(165deg,#9a9a9a,#4a4a4a);border-radius:5px}
+.card .pk::after{content:"";position:absolute;left:20%;right:20%;top:32%;height:10%;background:#ffffff40;border-radius:2px}
+.card.tall .pk{width:46%}
+.card .live{position:absolute;left:12px;bottom:10px;font-size:.6rem;color:#8a8a8a}
+.card.hot{filter:none;border-color:var(--accent)}
+.card.hot .pk{background:linear-gradient(165deg,var(--accent),#b64409)}
+.card.hot .live{color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .t1{animation:slideL 70s linear infinite}
+  .t2{animation:slideR 80s linear infinite}
+  @keyframes slideL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes slideR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+}
+
+/* statement */
+.state{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:start;padding-block:96px 56px}
+.state h1{font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.3;font-weight:300}
+.state h1 em{font-style:normal;color:var(--accent)}
+.state .side{display:grid;gap:22px;color:var(--muted);font-size:.92rem}
+@media (max-width:860px){.state{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:64px 40px}}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;padding-bottom:96px}
+.grid div{border-bottom:1px solid var(--line);padding:22px 0 20px;font-size:.9rem;display:flex;justify-content:space-between;gap:12px}
+.grid div span{color:var(--dim);font-size:.78rem}
+.grid div:nth-child(-n+3){border-top:1px solid var(--line)}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.grid div:nth-child(-n+3){border-top:0}.grid div:first-child{border-top:1px solid var(--line)}}
+
+/* about */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-block:96px;border-top:1px solid var(--line)}
+.about h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:28px}
+.about p{color:var(--muted);font-size:.92rem;max-width:58ch}
+.about p+p{margin-top:20px}
+.about .link{margin-top:30px}
+.shot{position:relative;aspect-ratio:4/5;background:#161616;overflow:hidden;border:1px solid var(--line)}
+.shot .sheet{position:absolute;inset:8%;background:#232323;border:1px solid #2f2f2f;padding:18px;display:grid;align-content:start;gap:12px;font-size:.72rem;color:#8d8d8d;transform:rotate(-3deg);box-shadow:0 30px 60px #0009}
+.shot .sheet b{color:#e9e9e9;font-weight:500;font-size:.85rem}
+.shot .row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid #313131;padding-top:10px}
+.shot .th{width:38px;height:47px;background:linear-gradient(160deg,#4a4a4a,#2a2a2a)}
+.shot .ln{height:5px;background:#3a3a3a;margin:4px 0}
+.shot .ln.s{width:60%}
+.shot .row.top .th{background:linear-gradient(160deg,var(--accent),#7a2e06)}
+.shot .row.top .d{color:var(--accent)}
+.shot .note{position:absolute;right:6%;bottom:7%;background:var(--fg);color:#161616;font-size:.72rem;padding:10px 12px;max-width:62%;transform:rotate(2deg);line-height:1.5}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:64px}}
+
+/* what we make */
+.work{border-top:1px solid var(--line);padding-top:110px}
+.work-head{text-align:center;max-width:620px;margin:0 auto 80px;display:grid;gap:22px;justify-items:center}
+.work-head h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+.work-head p{color:var(--muted);font-size:.92rem}
+.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.items>li{display:grid;grid-template-columns:70px minmax(0,1fr) 220px;gap:24px;padding-block:56px;border-bottom:1px solid var(--line);align-items:start}
+.items .n{color:var(--muted);font-size:.9rem;padding-top:14px}
+.items h3{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.1;font-weight:300}
+.items .txt{display:grid;gap:18px}
+.items .txt p{color:var(--muted);font-size:.92rem;max-width:56ch}
+.items .tags{list-style:none;margin:0;padding:14px 0 0;display:grid;gap:12px;font-size:.82rem;color:var(--muted)}
+@media (max-width:860px){.items>li{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:40px}.items .n{padding-top:0}.items .tags{padding-top:4px;display:flex;flex-wrap:wrap;gap:8px 18px}}
+
+/* rules */
+.rules{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding-block:110px;border-bottom:1px solid var(--line)}
+.rules .lbl{font-size:.9rem}
+.rules .lbl p{color:var(--muted);font-size:.85rem;margin-top:14px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 48px}
+.rgrid div{display:grid;gap:12px;align-content:start;border-top:1px solid var(--line);padding-top:24px}
+.rgrid .k{color:var(--dim);font-size:.75rem}
+.rgrid h3{font-size:1.15rem;line-height:1.45}
+.rgrid p{color:var(--muted);font-size:.86rem}
+@media (max-width:860px){.rules{grid-template-columns:minmax(0,1fr);padding-block:64px}.rgrid{grid-template-columns:minmax(0,1fr);gap:32px}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding-block:96px;border-bottom:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding-block:20px}
+.faq details:first-of-type{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font-size:.95rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{color:var(--muted);font-size:.88rem;margin-top:12px;max-width:66ch}
+@media (max-width:860px){.faq{grid-template-columns:minmax(0,1fr);padding-block:64px;gap:24px}}
+
+/* closing */
+.close{text-align:center;padding-block:120px;border-bottom:1px solid var(--line);display:grid;gap:20px;justify-items:center}
+.close .q{font-size:1rem}
+.close a.big{font-size:clamp(2rem,6.4vw,4.4rem);line-height:1.15;font-weight:300;display:inline-flex;gap:.4em;align-items:center}
+.close a.big .ar{color:var(--accent);transition:transform .3s}
+.close a.big:hover .ar{transform:translateX(12px)}
+.close .addr{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.copy{font:inherit;font-size:.82rem;background:none;color:var(--fg);border:1px solid var(--line);padding:7px 14px;cursor:pointer}
+.copy:hover{border-color:var(--fg)}
+
+footer{text-align:center;padding-block:72px 64px;display:grid;gap:20px;justify-items:center}
+footer .nm{font-size:1.05rem}
+footer p{color:var(--muted);font-size:.85rem;max-width:52ch}
+footer nav{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;font-size:.85rem}
+footer nav a:hover{color:var(--accent)}
+footer .fine{color:var(--dim);font-size:.78rem;margin-top:24px;line-height:1.8}
+
+/* gentle entrance: everything stays readable at rest */
+@media (prefers-reduced-motion:no-preference){
+  .rv{transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s}
+  .rv.pre{transform:translateY(28px);opacity:.35}
+}
+</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Smiley Digital, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ff6b1f"/><circle cx="11" cy="13" r="2" fill="#1b1b1b"/><circle cx="21" cy="13" r="2" fill="#1b1b1b"/><path d="M9.5 18.5c1.6 3 4 4.5 6.5 4.5s4.9-1.5 6.5-4.5" fill="none" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Smiley Digital
+    </a>
+    <div class="top-r">
+      <a class="tl link" href="#contact">Free teardown <span class="ar">→</span></a>
+      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="overlay" id="menu" aria-hidden="true">
+  <nav aria-label="Menu">
+    <a href="#top"><small>01</small>Home</a>
+    <a href="#make"><small>02</small>What we make</a>
+    <a href="#about"><small>03</small>About</a>
+    <a href="#rules"><small>04</small>How we work</a>
+    <a href="#contact"><small>05</small>Contact</a>
+  </nav>
+</div>
+
+<main id="top">
+  <section class="hero wrap" aria-label="Ads, rebuilt">
+    <div class="wall" id="wall" aria-hidden="true">
+      <div class="track t1" id="t1"></div>
+      <div class="track t2" id="t2"></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="state">
+      <h1 class="rv">Smiley Digital makes new Meta ads for supplement brands, built from the ones <em>already working</em>.</h1>
+      <div class="side rv">
+        <p>We read the ads you've run longest in Meta's Ad Library, find the angle you haven't tried yet, and build fresh static and animated ads around it. Your photography, your claims, ready to upload.</p>
+        <a class="link" href="#contact">Get a free teardown <span class="ar">→</span></a>
+      </div>
+    </div>
+    <div class="grid rv" aria-label="Services">
+      <div>Static ads <span>4:5 · 9:16</span></div>
+      <div>Animated ads <span>10–20 s</span></div>
+      <div>Ad teardowns <span>Ad Library</span></div>
+      <div>Seasonal refreshes <span>monthly</span></div>
+      <div>Claims checks <span>UK · US · AU</span></div>
+      <div>Product launches <span>new SKUs</span></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="about">
+    <div class="about">
+      <div class="rv">
+        <h2>About Smiley Digital</h2>
+        <p>Smiley Digital is a small creative studio, founded by Lakshya Singh, that works with supplement and wellness brands in the UK, the US and Australia.</p>
+        <p>Most accounts lean on a handful of ads that have been live for months. Those messages are proven, but they're rarely taken further: made into a clean static, cut for Stories, tied to the season, or pointed at the product that never got an ad of its own. That next version is what we make, and every one starts from evidence in your own account.</p>
+        <a class="link" href="#rules">How we work <span class="ar">→</span></a>
+      </div>
+      <div class="shot rv" aria-hidden="true">
+        <div class="sheet">
+          <b>Ad teardown</b>
+          <span>Active ads, sorted by days live</span>
+          <div class="row top"><div class="th"></div><div><div class="ln"></div><div class="ln s"></div></div><span class="d">248 days</span></div>
+          <div class="row"><div class="th"></div><div><div class="ln"></div><div class="ln s"></div></div><span>131 days</span></div>
+          <div class="row"><div class="th"></div><div><div class="ln"></div><div class="ln s"></div></div><span>64 days</span></div>
+          <div class="row"><div class="th"></div><div><div class="ln"></div><div class="ln s"></div></div><span>12 days</span></div>
+        </div>
+        <div class="note">The gap: your longest-running message has never been made into a Stories ad.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap work" id="make">
+    <div class="work-head rv">
+      <h2>What we make</h2>
+      <p>Every piece starts from a specific ad you're already running, or one clear gap in your account. Here's what that turns into.</p>
+      <a class="link" href="#contact">See it for your brand <span class="ar">→</span></a>
+    </div>
+    <ol class="items">
+      <li class="rv"><span class="n">01</span><div class="txt"><h3>Static ads</h3><p>Your proven messages as clean, scroll-stopping statics, each delivered in feed and Stories sizes and checked against Meta's safe zones.</p></div><ul class="tags"><li>Feed 4:5</li><li>Stories 9:16</li><li>Your photography</li></ul></li>
+      <li class="rv"><span class="n">02</span><div class="txt"><h3>Animated ads</h3><p>Short motion ads that work with the sound off: something on screen from the first frame, the hook inside a second and a half.</p></div><ul class="tags"><li>10–20 seconds</li><li>Sound off</li><li>4:5 and 9:16</li></ul></li>
+      <li class="rv"><span class="n">03</span><div class="txt"><h3>Ad teardowns</h3><p>What's working in your account, the one opportunity we'd go after first, and a friendly heads-up on any claims Meta or the regulator might flag.</p></div><ul class="tags"><li>Meta Ad Library</li><li>Longest-running ads</li><li>Claims heads-up</li></ul></li>
+      <li class="rv"><span class="n">04</span><div class="txt"><h3>Monthly creative</h3><p>Start with a pilot batch of eight ads, delivered within a week. If they earn their place, fresh creative keeps arriving every month.</p></div><ul class="tags"><li>Pilot first</li><li>No lock-in</li><li>Two rounds of changes</li></ul></li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="rules">
+    <div class="rules">
+      <div class="lbl rv">How we work<p>Four rules every ad follows before it reaches you.</p></div>
+      <div class="rgrid">
+        <div class="rv"><span class="k">Rule 01</span><h3>Your photography only.</h3><p>Real product shots, lifestyle photos and stills from your own ads. Never AI-generated product images, never stock.</p></div>
+        <div class="rv"><span class="k">Rule 02</span><h3>Every claim sourced.</h3><p>Wording from your labels, your site or authorised health-claim wording. No "cure", no before-and-after, no false urgency.</p></div>
+        <div class="rv"><span class="k">Rule 03</span><h3>Checked before you see it.</h3><p>A separate review of every ad: spelling at phone size, safe zones, contrast, and that each fact traces back to a source.</p></div>
+        <div class="rv"><span class="k">Rule 04</span><h3>See it before you spend.</h3><p>We show you what we'd make for your brand before you pay anything. If it isn't useful, you've lost nothing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="faq">
+    <div class="faq">
+      <div class="rv">Questions</div>
+      <div>
+        <details><summary>Do you run our ads for us?</summary><p>No. We make the creative. Your ad account, targeting and budget stay with you or your media buyer, and we hand over files ready to upload.</p></details>
+        <details><summary>How fast is a pilot?</summary><p>The first eight ads arrive within seven days of the kickoff, with two rounds of changes included.</p></details>
+        <details><summary>Who owns the ads?</summary><p>You do, once they're paid for. Run them anywhere, for as long as you like.</p></details>
+        <details><summary>What does it cost?</summary><p>It depends on how many products and formats you need. We'll walk you through the options on a 15-minute call.</p></details>
+        <details><summary>Where are you based?</summary><p>Gurugram, India, working UK, US and Australian hours for brands in those markets.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap close" id="contact">
+    <p class="q rv">Need fresh ads?</p>
+    <a class="big rv" href="mailto:lakshya@smileydigitalhq.com?subject=Free%20teardown">Let's work together <span class="ar">→</span></a>
+    <div class="addr rv"><span id="addr">lakshya@smileydigitalhq.com</span><button class="copy" id="copy" type="button">Copy</button></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span class="nm">Smiley Digital</span>
+  <p>New Meta ads for supplement brands, built from the ones already working.</p>
+  <nav aria-label="Footer"><a href="#top">Home</a><a href="#make">What we make</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <p class="fine">Jal Vayu Vihar, Sector 30, Gurugram, Haryana, India<br>© 2026 Smiley Digital</p>
+</footer>
+
+<script>
+(function () {
+  // wall of ads: two rows of abstract ad frames, duplicated so the loop is seamless
+  var lines = ['Proven line, new angle.', 'Made for Stories.', 'The season, finally.', 'Your hero product, alone.', 'Same message, cleaner.', 'Sound off, still clear.', 'The bundle gets an ad.', 'Founder story, as a static.'];
+  var days = [210, 145, 300, 90, 188, 72, 256, 120];
+  function fill(id, offset) {
+    var t = document.getElementById(id); if (!t) return;
+    var html = '';
+    for (var i = 0; i < 8; i++) {
+      var k = (i + offset) % 8, tall = (i % 3 === 1), hot = (id === 't1' && i === 2) || (id === 't2' && i === 5);
+      html += '<div class="card' + (tall ? ' tall' : '') + (hot ? ' hot' : '') + '"><div class="lab"><span>' + (tall ? 'Stories 9:16' : 'Feed 4:5') + '</span><span>' + String(k + 1).padStart(2, '0') + '</span></div><div class="hl">' + lines[k] + '</div><div class="pk"></div><div class="live">built from a ' + days[k] + '-day ad</div></div>';
+    }
+    t.innerHTML = html + html;
+  }
+  fill('t1', 0); fill('t2', 3);
+
+  // menu overlay
+  var b = document.getElementById('burger'), menu = document.getElementById('menu');
+  function setMenu(open) {
+    document.documentElement.classList.toggle('menu-open', open);
+    b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.setAttribute('aria-hidden', !open);
+  }
+  b.addEventListener('click', function () { setMenu(!document.documentElement.classList.contains('menu-open')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // hero narrows as you scroll, like a photo settling into the page
+  var wall = document.getElementById('wall');
+  if (!calm && wall) {
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        var p = Math.min(1, Math.max(0, window.scrollY / 600));
+        wall.style.transform = 'scale(' + (1 - p * 0.06) + ',' + (1 - p * 0.35) + ')';
+        ticking = false;
+      });
+    }, {passive: true});
+  }
+
+  // entrance: only items below the first screen get the offset, and they stay readable
+  if (!calm && 'IntersectionObserver' in window) {
+    var els = [].slice.call(document.querySelectorAll('.rv'));
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } });
+    }, {rootMargin: '0px 0px -8% 0px'});
+    els.forEach(function (el) { if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('pre'); io.observe(el); } });
+  }
+
+  // copy address
+  var c = document.getElementById('copy');
+  if (c) c.addEventListener('click', function () {
+    var t = 'lakshya@smileydigitalhq.com';
+    var ok = function () { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy'; }, 1600); };
+    var sel = function () { var r = document.createRange(); r.selectNodeContents(document.getElementById('addr')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); c.textContent = 'Ctrl+C'; };
+    try { navigator.clipboard.writeText(t).then(ok, sel); } catch (e) { sel(); }
+  });
+})();
+</script>
+</body>
+</html>
