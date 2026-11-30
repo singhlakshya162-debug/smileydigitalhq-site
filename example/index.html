@@ -46,7 +46,7 @@ dt{color:var(--muted)}
 .ads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
 .ads figure{margin:0;display:grid;gap:8px}
 .ads figcaption{font-size:.78rem;color:var(--muted)}
-.ads img{width:100%;height:auto;border:1px solid var(--line)}
+.ads img,.ads video{width:100%;height:auto;border:1px solid var(--line);display:block;background:#111}
 .tests{color:var(--fg);font-size:1rem;margin-bottom:22px;max-width:66ch}
 .tests b{color:var(--accent);font-weight:500}
 ul.plain{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
@@ -117,6 +117,19 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--dim)
         <figure><img src="c2b_story.jpg" width="1080" height="1920" alt="Concept 2A in Stories size." loading="lazy"><figcaption>2A · Stories</figcaption></figure>
         <figure><img src="c2a_feed.jpg" width="1080" height="1350" alt="Concept 2B: a large brass ONE on dark green, headline ingredient. Unflavoured." loading="lazy"><figcaption>2B · "One ingredient. Unflavoured." · feed</figcaption></figure>
         <figure><img src="c2a_story.jpg" width="1080" height="1920" alt="Concept 2B in Stories size." loading="lazy"><figcaption>2B · Stories</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="lbl"><h2>Animated versions</h2><p>Optional add-on. 10–12 seconds, made to work with the sound off.</p></div>
+    <div>
+      <p class="tests"><b>Built so:</b> something is on screen from the first frame, every line stays up long enough to read muted, and Stories text stays inside the safe zone. Same facts as the statics, no health claim.</p>
+      <div class="ads">
+        <figure><video src="holdfast-heavy-set-4x5.mp4" poster="poster-heavy-set.jpg" width="1080" height="1350" muted loop playsinline autoplay preload="metadata" aria-label="Animated ad: Heavy set, then Short rest with a rest timer draining, then Again in gold, then the HOLDFAST tub."></video><figcaption>"Heavy set. Short rest. Again." · feed · 12 s</figcaption></figure>
+        <figure><video src="holdfast-heavy-set-9x16.mp4" poster="poster-heavy-set.jpg" width="1080" height="1920" muted loop playsinline preload="none" controls aria-label="The same animated ad in Stories size."></video><figcaption>Stories · 12 s</figcaption></figure>
+        <figure><video src="holdfast-100-servings-4x5.mp4" poster="poster-100-servings.jpg" width="1080" height="1350" muted loop playsinline autoplay preload="metadata" aria-label="Animated ad: a counter runs from 1 to 100 while 100 dots light up, then Servings. Nothing added., then 3 g a serving and 300 g tub."></video><figcaption>"100 servings. Nothing added." · feed · 10 s</figcaption></figure>
+        <figure><video src="holdfast-100-servings-9x16.mp4" poster="poster-100-servings.jpg" width="1080" height="1920" muted loop playsinline preload="none" controls aria-label="The same animated ad in Stories size."></video><figcaption>Stories · 10 s</figcaption></figure>
       </div>
     </div>
   </section>
