@@ -87,6 +87,8 @@ html.js:not(.no-gl) .chap{position:absolute;left:max(var(--gut),env(safe-area-in
   max-width:640px;padding:0;display:flex;flex-direction:column;
   max-height:calc(100svh - var(--bar-h) - var(--bottom) - env(safe-area-inset-bottom,0px) - 12px);
   opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease,visibility 0s .6s}
+html.js:not(.no-gl) .chap{text-shadow:0 1px 14px rgba(4,24,42,.7)}
+html.js:not(.no-gl) .chap .btn{text-shadow:none}
 html.js:not(.no-gl) .chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .1s,transform .7s ease .1s,visibility 0s;pointer-events:auto}
 html.js:not(.no-gl) .panel{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 html.js:not(.no-gl) .ads-flat{display:none}
@@ -96,7 +98,7 @@ html.js:not(.no-gl) #track{height:calc(7 * 120vh)}
   .chap-nav ol{display:none}
   html.js:not(.no-gl) .chap{right:40px}
   html.js:not(.no-gl) .scrollhint{display:none}
-  html.js:not(.no-gl) #make{max-height:52svh}
+  html.js:not(.no-gl) #make{max-height:46svh}
 }
 @media(max-height:520px){h1,h2{font-size:clamp(26px,4.2vw,40px);margin-bottom:10px}:root{--bar-h:64px;--bottom:16px}.bar{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){html.js .chap,html.js .chap.on{transition:none;transform:none}.scrollhint i{animation:none}}

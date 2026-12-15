@@ -14,7 +14,7 @@ async function openPage(_b, { width = 1280, height = 800, js = true, reducedMoti
   const errors = [];
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/net::ERR_FAILED|fonts\.g/.test(m.text())) errors.push('console: ' + m.text()); });
+  page.on('console', m => { const u = (m.location() || {}).url || ''; if (m.type() === 'error' && !/net::ERR_FAILED|fonts\.g/.test(m.text() + u)) errors.push('console: ' + m.text() + ' @ ' + u); });
   return { page, errors, ctx };
 }
 async function closeAll() { for (const k in browsers) { await browsers[k].close(); delete browsers[k]; } }
