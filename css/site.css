@@ -1,0 +1,102 @@
+/* Smiley Digital: calm ocean palette, Plus Jakarta Sans.
+   Without JavaScript (or without WebGL) this is a normal stacked page.
+   html.js:not(.no-gl) turns it into the full-screen journey: one chapter per screen over the 3D water. */
+:root{
+  color-scheme:dark;
+  --ink:#f2f8fc; --soft:#b9d4e6; --dim:#7fa6c2; --sun:#f6c945; --deep:#06223a; --navy:#0b3d63;
+  --gut:max(4vw,16px);
+  --bar-h:76px;
+  --bottom:clamp(28px,6vh,64px);
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--deep)}
+body{margin:0;color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(120% 90% at 70% 10%,#1f6fa3,#0b3d63 55%,#06223a) fixed var(--deep)}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+
+/* ---------- chrome ---------- */
+.bar{position:fixed;z-index:6;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) max(var(--gut),env(safe-area-inset-right,0px)) 14px max(var(--gut),env(safe-area-inset-left,0px));
+  font-size:14px;background:linear-gradient(180deg,rgba(6,34,58,.85),rgba(6,34,58,0))}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;white-space:nowrap}.logo svg{width:28px;height:28px;flex:none}
+.count{color:var(--soft);font-variant-numeric:tabular-nums;letter-spacing:.02em;visibility:hidden}.count b{color:var(--ink);font-weight:600}
+.bar .cta{justify-self:end;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.bar .cta:hover{background:rgba(255,255,255,.1)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--sun);outline-offset:3px;border-radius:4px}
+@media(max-width:420px){.bar{grid-template-columns:1fr auto;font-size:13px}.count{display:none}}
+
+#gl,.shade,.chap-nav,.scrollhint{display:none}
+
+/* ---------- content (stacked page) ---------- */
+.chapters{padding:calc(var(--bar-h) + 6vh) max(var(--gut),env(safe-area-inset-right,0px)) 10vh max(var(--gut),env(safe-area-inset-left,0px))}
+.chap{max-width:720px;padding:9vh 0}
+.kick{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;margin-bottom:14px}
+.kick b{color:var(--sun);font-weight:600}
+.kick::after{content:"";width:48px;height:1px;background:rgba(255,255,255,.3);order:1}
+.kick em{font-style:normal;order:2}
+h1,h2{font-weight:300;letter-spacing:-.025em;line-height:1.06;margin:0 0 18px;font-size:clamp(34px,5.4vw,64px);outline:none}
+h3{font-size:16px;font-weight:600;margin:0 0 2px;color:var(--ink)}
+.panel p{margin:0 0 12px;color:var(--soft);max-width:56ch}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:20px 0 6px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--sun);color:#0b2f4a;font-weight:700;text-decoration:none}
+.btn:focus-visible{outline-color:#fff}
+.link{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--sun);padding-bottom:2px}
+.services,.rules,.list{list-style:none;padding:0;margin:18px 0 12px;display:grid;gap:14px;max-width:600px}
+.services li,.rules li{padding-left:22px;position:relative}
+.services li::before,.rules li::before,.list li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--sun)}
+.services p,.rules p{margin:0}
+.list{gap:8px}.list li{color:var(--soft);padding-left:22px;position:relative}
+.small{font-size:13px;color:var(--dim)!important;margin:8px 0 0!important}
+.ads-flat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 4px;max-width:600px}
+.ads-flat img{border-radius:6px;aspect-ratio:4/5;object-fit:cover}
+@media(max-width:560px){.ads-flat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+details{border-top:1px solid rgba(255,255,255,.16);padding:10px 0}
+details:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--sun);font-weight:400}
+details[open] summary::after{content:"−"}
+details p{margin:8px 0 2px!important}
+.addr{display:flex;align-items:center;gap:12px;margin:14px 0 6px;flex-wrap:wrap}
+.addr span{font-weight:600;word-break:break-all}
+.copy{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;cursor:pointer}
+
+/* ---------- the journey (JS + WebGL) ---------- */
+html.js:not(.no-gl) body{background:var(--deep)}
+html.js:not(.no-gl) #gl{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0;
+  background:radial-gradient(120% 90% at 50% 0%,#1f6fa3 0%,#0b3d63 45%,#06223a 100%)}
+html.js:not(.no-gl) .shade{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(0deg,rgba(4,24,42,.8) 0%,rgba(4,24,42,0) 50%),linear-gradient(180deg,rgba(4,24,42,.45) 0%,rgba(4,24,42,0) 16%)}
+html.js:not(.no-gl) .bar{background:none}
+html.js .count{visibility:visible}
+html.js:not(.no-gl) .chap-nav{display:flex;position:fixed;z-index:5;right:max(var(--gut),env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);gap:16px;align-items:stretch}
+.chap-nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+.chap-nav button{all:unset;cursor:pointer;display:block;padding:6px 0;font-size:13px;color:var(--dim);transition:color .3s;min-height:28px}
+.chap-nav button:hover,.chap-nav button[aria-current=true]{color:var(--ink)}
+.chap-nav button span{color:var(--sun);opacity:0;margin-right:8px;transition:opacity .3s}.chap-nav button[aria-current=true] span{opacity:1}
+.chap-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:4px;border-radius:4px}
+.rail{width:2px;background:rgba(255,255,255,.16);position:relative;border-radius:2px}
+.rail i{position:absolute;left:0;top:0;width:2px;background:var(--sun);border-radius:2px;height:0}
+html.js:not(.no-gl) .scrollhint{display:flex;position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);font-size:12px;color:var(--soft);flex-direction:column;align-items:center;gap:8px;transition:opacity .5s}
+.scrollhint i{width:1px;height:34px;background:linear-gradient(var(--sun),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+html.js:not(.no-gl) .chapters{position:fixed;z-index:4;inset:0;padding:0;pointer-events:none}
+html.js:not(.no-gl) .chap{position:absolute;left:max(var(--gut),env(safe-area-inset-left,0px));right:var(--gut);bottom:calc(env(safe-area-inset-bottom,0px) + var(--bottom));
+  max-width:640px;padding:0;display:flex;flex-direction:column;
+  max-height:calc(100svh - var(--bar-h) - var(--bottom) - env(safe-area-inset-bottom,0px) - 12px);
+  opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease,visibility 0s .6s}
+html.js:not(.no-gl) .chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .1s,transform .7s ease .1s,visibility 0s;pointer-events:auto}
+html.js:not(.no-gl) .panel{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+html.js:not(.no-gl) .ads-flat{display:none}
+html.js:not(.no-gl) #track{height:calc(7 * 120vh)}
+@media(max-width:760px){
+  html.js:not(.no-gl) .chap-nav{top:27vh;height:46vh;transform:none}
+  .chap-nav ol{display:none}
+  html.js:not(.no-gl) .chap{right:40px}
+  html.js:not(.no-gl) .scrollhint{display:none}
+  html.js:not(.no-gl) #make{max-height:52svh}
+}
+@media(max-height:520px){h1,h2{font-size:clamp(26px,4.2vw,40px);margin-bottom:10px}:root{--bar-h:64px;--bottom:16px}.bar{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){html.js .chap,html.js .chap.on{transition:none;transform:none}.scrollhint i{animation:none}}
