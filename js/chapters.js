@@ -11,7 +11,7 @@
   var btns = [].slice.call(document.querySelectorAll('#navlist button'));
   var cn = document.getElementById('cn'), rail = document.getElementById('rail'), hint = document.getElementById('hint');
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var active = -1, lock = null, listeners = [];
+  var active = -1, lock = null, listeners = [], lastW = innerWidth, lastH = innerHeight, resizeT = null, keepAt = -1;
 
   var stacked = function () { return root.classList.contains('no-gl'); };
   var maxScroll = function () { return Math.max(1, document.documentElement.scrollHeight - innerHeight); };
@@ -66,6 +66,8 @@
   }
 
   function onScroll() {
+    // the browser can scroll before it reports a resize; keep the chapter until the resize handler re-anchors
+    if (resizeT !== null || innerWidth !== lastW || Math.abs(innerHeight - lastH) >= lastH * 0.2) { paint(); return; }
     if (lock) {
       var arrived = Math.abs(scrollY - lock.top) < 2 || performance.now() > lock.until;
       if (!arrived) { paint(); return; }
@@ -74,8 +76,9 @@
     setActive(fromScroll(), true);
   }
 
-  function fromHash(instant) {
-    var i = ids.indexOf(decodeURIComponent(location.hash.slice(1)));
+  // a bare URL (Back to the page as first opened) means the first chapter
+  function fromHash(instant, bareIsTop) {
+    var h = location.hash.slice(1), i = h ? ids.indexOf(h) : (bareIsTop ? 0 : -1);
     if (i < 0) return false;
     goTo(i, { push: false, instant: instant });
     return true;
@@ -90,15 +93,20 @@
     goTo(i, { focus: true });
   });
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('popstate', function () { fromHash(true); });
-  addEventListener('hashchange', function () { fromHash(true); });
+  addEventListener('popstate', function () { fromHash(true, true); });
+  addEventListener('hashchange', function () { fromHash(true, true); });
 
-  var resizeT;
+  // re-anchor only on a real layout change (rotation, window resize); a phone address bar
+  // showing or hiding changes the height a little and must not move the page
+  // the chapter to return to is taken once, when the layout change starts (the target if a chapter
+  // scroll is still running), and scroll events are ignored until the page is re-anchored there
   addEventListener('resize', function () {
-    var keep = active;
+    var w = innerWidth, h = innerHeight;
+    if (w === lastW && Math.abs(h - lastH) < lastH * 0.2) return;
+    lastW = w; lastH = h;
+    if (resizeT === null) keepAt = lock ? lock.i : active;
     clearTimeout(resizeT);
-    resizeT = setTimeout(function () { if (keep >= 0) goTo(keep, { push: false, instant: true }); }, 120);
-    lock = { i: keep, top: topFor(keep), until: performance.now() + 400 };
+    resizeT = setTimeout(function () { resizeT = null; if (keepAt >= 0) goTo(keepAt, { push: false, instant: true }); }, 120);
   });
 
   // when the 3D scene gives up, fall back to the stacked page at the same chapter

@@ -7,7 +7,7 @@
   function failed() { root.dataset.mascot = 'failed'; }
   if (!O || !SD || !T || !T.GLTFLoader) { failed(); return; }
 
-  var small = O.small, cam = O.cam, C = SD.count;
+  var cam = O.cam, C = SD.count;
   var g = { root: null, fins: [], tail: null, spikes: null, body: null, eyes: [], shines: [], turn: 0, lag: 0, last: 0 };
   var hemi = new T.HemisphereLight(0xd6ecf8, 0x123a5c, 0.62);
   var sun = new T.DirectionalLight(0xffffff, 0.78), lineLight = new T.PointLight(0xffd46a, 0.45, 7, 1.6);
@@ -27,7 +27,7 @@
     g.spikes = r.getObjectByName('Spikes'); g.body = r.getObjectByName('Body');
     ['EyeL', 'EyeR'].forEach(function (n) { var o = r.getObjectByName(n); if (o) g.eyes.push({ o: o, y: o.scale.y }); });
     ['ShineL', 'ShineR'].forEach(function (n) { var o = r.getObjectByName(n); if (o) g.shines.push(o); });
-    var holder = new T.Group(); holder.add(gltf.scene); holder.scale.setScalar(small ? 1.15 : 1.4);
+    var holder = new T.Group(); holder.add(gltf.scene); holder.scale.setScalar(O.small ? 1.15 : 1.4);
     O.guideScene.add(holder); g.root = holder;
     root.dataset.mascot = 'ready';
   }, undefined, failed);
@@ -47,8 +47,14 @@
 
     // a steady spot in view, right of the text; it steps aside for the ads at chapter 1
     cam.updateMatrixWorld();
-    var me = cam.matrixWorld.elements, w1 = Math.max(0, 1 - Math.abs(p * (C - 1) - 1) * 1.6), e1 = smooth(w1);
-    var d = small ? 7 : 8, ax = (small ? 0.3 : 1.5) + e1 * (small ? 2.0 : 1.0), ay = (small ? 2.5 : 0.8) + e1 * (small ? -2.3 : -2.5) + bob;
+    var small = O.small, short = O.short, me = cam.matrixWorld.elements;
+    var w1 = short ? 0 : Math.max(0, 1 - Math.abs(p * (C - 1) - 1) * 1.6), e1 = smooth(w1);
+    var d = small ? 7 : 8, hw = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
+    // on phones it swims right off the screen to leave room for the ads
+    var ax = small ? 0.3 + e1 * (hw * 1.35 - 0.3) : 1.5 + e1 * 1.0, ay = (small ? 2.5 : 0.8) + e1 * (small ? -2.3 : -2.5) + bob;
+    // short landscape screens: between the narrowed text and the chapter list
+    if (short) { ax = 0.38 * hw; ay = 0.05 * hw / cam.aspect + bob; }
+    g.root.scale.setScalar(small || short ? 1.15 : 1.4);
     g.root.position.set(cam.position.x - me[8] * d + me[0] * ax + me[4] * ay,
       cam.position.y - me[9] * d + me[1] * ax + me[5] * ay,
       cam.position.z - me[10] * d + me[2] * ax + me[6] * ay);

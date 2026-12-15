@@ -1,6 +1,6 @@
 // The 3D ocean behind the chapters: a glowing line the camera flies along, rings at each chapter,
 // drifting particles, light rays and the floating example ads at chapter 1.
-// Exposes window.Ocean = { scene, guideScene, cam, curve, small, onFrame(fn) }.
+// Exposes window.Ocean = { scene, guideScene, cam, curve, small, short, onFrame(fn) }; small and short follow the window size.
 // On any failure (no WebGL, missing three.js, context lost) it adds html.no-gl and the page goes stacked.
 (function () {
   var root = document.documentElement;
@@ -13,7 +13,12 @@
   function start() {
     var T = THREE, SD = window.SD, C = SD.count, cv = document.getElementById('gl');
     var R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-    var small = innerWidth < 760, low = small || (navigator.hardwareConcurrency || 8) <= 4;
+    // small = phone layout; short = a wide but short screen (landscape phone), where the ads go into the text panel
+    // portrait tablets take the phone layout too; the same query sits in site.css
+    var phone = matchMedia('(max-width:760px), (max-aspect-ratio:4/5)'), small, short;
+    function mode() { small = phone.matches; short = !small && innerHeight <= 520; }
+    mode();
+    var low = small || (navigator.hardwareConcurrency || 8) <= 4;
     var lost = false;
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; fail(); });
     R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
@@ -21,7 +26,7 @@
     var scene = new T.Scene();
     var pal = [0x1a6596, 0x16608f, 0x125486, 0x0f4b7c, 0x0c3f6b, 0x0a345a, 0x0d4670].map(function (c) { return new T.Color(c); });
     var bg = pal[0].clone(); scene.background = bg; scene.fog = new T.FogExp2(bg, 0.028);
-    var cam = new T.PerspectiveCamera(small ? 62 : 52, 1, 0.1, 400);
+    var cam = new T.PerspectiveCamera(52, 1, 0.1, 400);
     // the mascot is drawn in its own pass after the water, so the line never cuts across it
     var guideScene = new T.Scene(); guideScene.fog = scene.fog;
 
@@ -80,18 +85,26 @@
     var ads = ['example/c1a_feed.jpg', 'example/c2b_feed.jpg', 'example/halyard/v1_feed.jpg', 'example/halyard/v3_feed.jpg'];
     // placed by screen position from the camera's pose at chapter 1: a 2x2 grid between the text and the
     // chapter list on wide screens, across the top on phones
-    var L = new T.TextureLoader(), panels = [];
-    var pose = new T.PerspectiveCamera(cam.fov, innerWidth / innerHeight, 0.1, 400), l1 = curve.getPointAt(Math.min(0.004 + 0.9 / (C - 1) + 0.028, 1));
-    camAt(1 / (C - 1), pose.position); pose.lookAt(l1.x - (small ? 1.4 : 2.4), l1.y + (small ? 1.3 : 0.7), l1.z); pose.updateMatrixWorld();
-    var pe = pose.matrixWorld.elements, D = small ? 9 : 10, hh = D * Math.tan(pose.fov * Math.PI / 360), hw = hh * pose.aspect;
-    var gx = small ? 0 : 0.42, gy = small ? 0.4 : 0.3, ah = small ? 1.9 : 2.05, aw = ah * 0.8, gap = 0.18;
+    var L = new T.TextureLoader(), panels = [], plane = new T.PlaneGeometry(0.8, 1);
     ads.forEach(function (src, k) {
       var tex = L.load(src); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
-      var pm = new T.Mesh(new T.PlaneGeometry(aw, ah), new T.MeshBasicMaterial({ map: tex, color: 0xdadada, transparent: true, opacity: 0 }));
-      var ax = gx * hw + ((k % 2) - 0.5) * (aw + gap), ay = gy * hh + (0.5 - Math.floor(k / 2)) * (ah + gap) + (k % 2 ? -0.12 : 0.12);
-      pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
-      pm.userData = { y: pm.position.y, s: k }; pm.visible = false; scene.add(pm); panels.push(pm);
+      var pm = new T.Mesh(plane, new T.MeshBasicMaterial({ map: tex, color: 0xdadada, transparent: true, opacity: 0 }));
+      pm.userData = { y: 0, s: k }; pm.visible = false; scene.add(pm); panels.push(pm);
     });
+    var pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
+    function placeAds() {
+      var l1 = curve.getPointAt(Math.min(0.004 + 0.9 / (C - 1) + 0.028, 1));
+      pose.fov = cam.fov; pose.aspect = innerWidth / innerHeight; pose.updateProjectionMatrix();
+      camAt(1 / (C - 1), pose.position); pose.lookAt(l1.x - (small ? 1.4 : 2.4), l1.y + (small ? 1.3 : 0.7), l1.z); pose.updateMatrixWorld();
+      var pe = pose.matrixWorld.elements, D = small ? 9 : 10, hh = D * Math.tan(pose.fov * Math.PI / 360), hw = hh * pose.aspect;
+      var gx = small ? 0 : 0.42, gy = small ? 0.4 : 0.3, ah = small ? 1.9 : 2.05, aw = ah * 0.8, gap = 0.18;
+      panels.forEach(function (pm, k) {
+        var ax = gx * hw + ((k % 2) - 0.5) * (aw + gap), ay = gy * hh + (0.5 - Math.floor(k / 2)) * (ah + gap) + (k % 2 ? -0.12 : 0.12);
+        pm.scale.set(ah, ah, 1);
+        pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
+        pm.userData.y = pm.position.y;
+      });
+    }
 
     // bloom on capable devices; a second pass draws the mascot on top
     var composer = null;
@@ -101,7 +114,12 @@
       var gp = new T.RenderPass(guideScene, cam); gp.clear = false; gp.clearDepth = true; composer.addPass(gp);
       composer.addPass(new T.UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), 0.7, 0.5, 0.8));
     }
-    function size() { var w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (composer) composer.setSize(w, h); }
+    function size() {
+      var w = innerWidth, h = innerHeight; mode();
+      R.setSize(w, h, false); cam.fov = small ? 62 : 52; cam.aspect = w / h; cam.updateProjectionMatrix();
+      if (composer) composer.setSize(w, h);
+      placeAds();
+    }
     addEventListener('resize', size); size();
 
     var p = SD.progress(), px = 0, py = 0, tpx = 0, tpy = 0, vis = !document.hidden, frameFns = [];
@@ -112,7 +130,9 @@
     function frame() {
       requestAnimationFrame(frame);
       if (!vis || lost || root.classList.contains('no-gl')) return;
-      var t = clock.getElapsedTime(), target = SD.progress(), still = SD.reduced, dt = Math.min(0.1, t - lastT); lastT = t;
+      var t = clock.getElapsedTime(), still = SD.reduced, dt = Math.min(0.1, t - lastT); lastT = t;
+      // with reduced motion the camera jumps from chapter to chapter instead of flying with the scroll
+      var target = still ? Math.max(0, SD.active()) / (C - 1) : SD.progress();
       // the camera eases toward the scroll position at the same speed whatever the frame rate
       p += still ? (target - p) : (target - p) * (1 - Math.pow(0.93, dt * 60));
       px += (tpx - px) * 0.05; py += (tpy - py) * 0.05;
@@ -131,7 +151,7 @@
         m.material.color.set(near < 0.5 ? 0xf6c945 : 0xffffff);
         if (!still) m.rotation.z = t * 0.15 * (m.userData.k % 2 ? 1 : -1);
       });
-      var near1 = Math.max(0, 1 - Math.abs(f - 1) * 1.6);
+      var near1 = short ? 0 : Math.max(0, 1 - Math.abs(f - 1) * 1.6);
       panels.forEach(function (m) {
         m.material.opacity = near1; m.visible = near1 > 0.01;
         if (!still) m.position.y = m.userData.y + Math.sin(t * 0.6 + m.userData.s) * 0.12;
@@ -144,7 +164,8 @@
       else { R.autoClear = false; R.clear(); R.render(scene, cam); R.clearDepth(); R.render(guideScene, cam); }
     }
 
-    window.Ocean = { scene: scene, guideScene: guideScene, cam: cam, curve: curve, small: small, onFrame: function (fn) { frameFns.push(fn); } };
+    window.Ocean = { scene: scene, guideScene: guideScene, cam: cam, curve: curve, onFrame: function (fn) { frameFns.push(fn); },
+      get small() { return small; }, get short() { return short; } };
     root.dataset.gl = 'on';
     frame();
   }
