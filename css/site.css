@@ -96,7 +96,8 @@ html.js:not(.no-gl) #track{height:calc(7 * 120vh)}
 @media(max-width:760px){
   html.js:not(.no-gl) .chap-nav{top:27vh;height:46vh;transform:none}
   .chap-nav ol{display:none}
-  html.js:not(.no-gl) .chap{right:40px}
+  /* keep the top of the screen for the puffer; long chapters scroll inside their panel */
+  html.js:not(.no-gl) .chap{right:40px;max-height:calc(72svh - var(--bottom) - env(safe-area-inset-bottom,0px) - 8px)}
   html.js:not(.no-gl) .scrollhint{display:none}
   html.js:not(.no-gl) #make{max-height:46svh}
 }

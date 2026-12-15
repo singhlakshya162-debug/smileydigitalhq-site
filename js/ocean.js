@@ -107,13 +107,14 @@
     var p = SD.progress(), px = 0, py = 0, tpx = 0, tpy = 0, vis = !document.hidden, frameFns = [];
     addEventListener('pointermove', function (e) { if (!SD.reduced) { tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5; } }, { passive: true });
     document.addEventListener('visibilitychange', function () { vis = !document.hidden; });
-    var look = new T.Vector3(), clock = new T.Clock();
+    var look = new T.Vector3(), clock = new T.Clock(), lastT = 0;
 
     function frame() {
       requestAnimationFrame(frame);
       if (!vis || lost || root.classList.contains('no-gl')) return;
-      var t = clock.getElapsedTime(), target = SD.progress(), still = SD.reduced;
-      p += still ? (target - p) : (target - p) * 0.07;
+      var t = clock.getElapsedTime(), target = SD.progress(), still = SD.reduced, dt = Math.min(0.1, t - lastT); lastT = t;
+      // the camera eases toward the scroll position at the same speed whatever the frame rate
+      p += still ? (target - p) : (target - p) * (1 - Math.pow(0.93, dt * 60));
       px += (tpx - px) * 0.05; py += (tpy - py) * 0.05;
       var u = 0.004 + p * 0.9;
       curve.getPointAt(Math.min(u + 0.028, 1), look);
