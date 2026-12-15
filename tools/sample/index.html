@@ -1,0 +1,287 @@
+<title>Ocean redesign sample</title>
+<meta name="claude:search" content="A sample homepage for a small studio that makes Meta ads for supplement brands, built as a full-screen underwater journey in calm blue, white and a touch of yellow. Scrolling flies the camera along a glowing yellow line through deep water, past floating ads and through light rings, one chapter per screen: the work, the pilot, how we work, questions and contact. A round yellow pufferfish mascot, modelled in Blender, swims ahead along the line and turns to smile when you stop. Immersive WebGL scroll story, design mock-up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f8fc;--soft:#b9d4e6;--dim:#7fa6c2;--sun:#f6c945;--deep:#06223a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--deep)}
+body{margin:0;color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:radial-gradient(120% 90% at 50% 0%,#1f6fa3 0%,#0b3d63 45%,#06223a 100%)}
+.shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(4,24,42,.78) 0%,rgba(4,24,42,0) 48%),linear-gradient(180deg,rgba(4,24,42,.45) 0%,rgba(4,24,42,0) 16%)}
+#track{height:720vh}
+
+/* chrome */
+.bar{position:fixed;z-index:5;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+ padding:calc(env(safe-area-inset-top,0px) + 18px) max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px));font-size:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}.logo svg{width:28px;height:28px}
+.count{color:var(--soft);font-variant-numeric:tabular-nums;letter-spacing:.02em}.count b{color:var(--ink);font-weight:600}
+.bar .cta{justify-self:end;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);min-height:40px;display:inline-flex;align-items:center}
+.bar .cta:hover{background:rgba(255,255,255,.1)}
+
+.chap-nav{position:fixed;z-index:5;right:max(4vw,16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;gap:16px;align-items:stretch}
+.chap-nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+.chap-nav button{all:unset;cursor:pointer;display:block;padding:6px 0;font-size:13px;color:var(--dim);transition:color .3s;min-height:28px}
+.chap-nav button:hover{color:var(--ink)}.chap-nav button[aria-current=true]{color:var(--ink)}
+.chap-nav button span{color:var(--sun);opacity:.0;margin-right:8px;transition:opacity .3s}.chap-nav button[aria-current=true] span{opacity:1}
+.chap-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:4px;border-radius:4px}
+.rail{width:2px;background:rgba(255,255,255,.16);position:relative;border-radius:2px}
+.rail i{position:absolute;left:0;top:0;width:2px;background:var(--sun);border-radius:2px;height:0}
+@media(max-width:760px){.chap-nav ol{display:none}.chap-nav{top:auto;bottom:auto;height:46vh;top:27vh;transform:none}}
+
+/* chapters */
+.chapters{position:fixed;z-index:4;left:0;right:0;bottom:0;pointer-events:none;
+ padding:0 max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(28px,6vh,64px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+.chap{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:calc(env(safe-area-inset-bottom,0px) + clamp(28px,6vh,64px));max-width:640px;
+ opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease,visibility 0s .6s}
+.chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .1s,transform .7s ease .1s,visibility 0s;pointer-events:auto}
+@media(max-width:760px){.chap{right:44px}}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;margin-bottom:14px}
+.kicker b{color:var(--sun);font-weight:600}.kicker::after{content:"";width:48px;height:1px;background:rgba(255,255,255,.3);order:1}
+.kicker em{font-style:normal;order:2}
+h1,h2{font-weight:300;letter-spacing:-.025em;line-height:1.04;margin:0 0 16px;font-size:clamp(36px,5.6vw,68px)}
+.chap p{margin:0;color:var(--soft);max-width:52ch}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--sun);color:#0b2f4a;font-weight:700;text-decoration:none}
+.btn:focus-visible,.link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.link{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--sun);padding-bottom:2px}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:22px;max-width:620px}
+.nums b{display:block;font-size:clamp(30px,4vw,46px);font-weight:300;line-height:1;color:#fff}
+.nums span{font-size:12.5px;color:var(--soft);line-height:1.35;display:block;margin-top:6px}
+@media(max-width:560px){.nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chip{background:var(--sun);color:#0b2f4a;border-radius:6px;padding:1px 8px;font-weight:600}
+.list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;max-width:560px}
+.list li{color:var(--soft);padding-left:22px;position:relative}.list li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--sun)}
+.list b{color:var(--ink);font-weight:600}
+.small{font-size:13px;color:var(--dim);margin-top:14px!important}
+.scrollhint{position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .5s}
+.scrollhint i{width:1px;height:34px;background:linear-gradient(var(--sun),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:760px){.scrollhint{display:none}}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--sun);color:#0b2f4a;border-radius:6px;padding:3px 8px;margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){.chap,.chap.on{transition:none;transform:none}.scrollhint i{animation:none}}
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="shade"></div>
+
+<div class="bar">
+ <a class="logo" href="#" id="home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f6c945"/><circle cx="11.5" cy="13" r="2" fill="#0b3d63"/><circle cx="20.5" cy="13" r="2" fill="#0b3d63"/><path d="M9.5 19c3.6 4.2 9.4 4.2 13 0" stroke="#0b3d63" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Smiley Digital</a>
+ <div class="count" aria-live="polite"><b id="cn">00</b> / 05</div>
+ <a class="cta" href="#" data-go="5">Request a pilot</a>
+</div>
+
+<nav class="chap-nav" aria-label="Chapters"><ol id="navlist"></ol><div class="rail"><i id="rail"></i></div></nav>
+
+<main class="chapters">
+ <section class="chap on" id="c0">
+  <span class="tag">Sample of the new look</span>
+  <h1>Meta ads for supplement brands, made from your own photos.</h1>
+  <p>Two new ad concepts for one product, a clear plan for testing them, and every file ready for your media buyer in five working days.</p>
+  <div class="row"><a class="btn" href="#" data-go="5">Request a pilot</a><a class="link" href="#" data-go="1">Follow the line</a></div>
+ </section>
+ <section class="chap" id="c1">
+  <div class="kicker"><b>01</b><em>The work</em></div>
+  <h2>Built from what's already working.</h2>
+  <p>Each ad starts from one ad a brand runs today, or one clear gap, and says what it's meant to test. These four are from two made-up brands we built for studio demos.</p>
+  <div class="row"><a class="link" href="https://smileydigitalhq.com/example">A full pilot, start to finish</a><a class="link" href="https://smileydigitalhq.com/example/halyard">The electrolyte ad, static and animated</a></div>
+ </section>
+ <section class="chap" id="c2">
+  <div class="kicker"><b>02</b><em>The pilot</em></div>
+  <h2>One product. Two concepts.</h2>
+  <p>Delivered in <span class="chip">five working days</span> from an approved brief and your photos. The scope and a quote come by email, no call needed.</p>
+  <div class="nums" id="nums"></div>
+ </section>
+ <section class="chap" id="c3">
+  <div class="kicker"><b>03</b><em>How we work</em></div>
+  <h2>Four rules every ad follows.</h2>
+  <ul class="list" id="rules"></ul>
+ </section>
+ <section class="chap" id="c4">
+  <div class="kicker"><b>04</b><em>Questions</em></div>
+  <h2>Good to know.</h2>
+  <ul class="list" id="qs"></ul>
+ </section>
+ <section class="chap" id="c5">
+  <div class="kicker"><b>05</b><em>Say hello</em></div>
+  <h2>Ready to test two new concepts?</h2>
+  <p>Tell me the product and the ad you're running now, and I'll come back with the scope and a quote. lakshya@smileydigitalhq.com</p>
+  <div class="row"><a class="btn" href="mailto:lakshya@smileydigitalhq.com?subject=Pilot%20request">Request a pilot</a></div>
+  <p class="small">Smiley Digital · Gurugram, India · working UK hours · © 2026</p>
+ </section>
+</main>
+<div class="scrollhint" id="hint">Scroll<i></i></div>
+<div id="track"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const names=['Home','The work','The pilot','How we work','Questions','Say hello'];
+const C=names.length;
+document.getElementById('navlist').innerHTML=names.map((n,i)=>`<li><button type="button" data-go="${i}"><span>${String(i).padStart(2,'0')}</span>${n}</button></li>`).join('');
+const nums=[['2','concepts, each testing one idea'],['2','headlines per concept'],['4','variants, feed and Stories'],['8','files, plus the copy'],['1','round of changes']];
+document.getElementById('nums').innerHTML=nums.map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+const rules=[['Your photography only.','Never AI-made products, never stock.'],['Every claim sourced.','From your label, your site or authorised wording.'],['Checked before you see it.','Spelling at phone size, safe zones, a source for every fact.'],['Scope agreed before work starts.','Concepts, files and the delivery date, in writing.']];
+document.getElementById('rules').innerHTML=rules.map(([h,p])=>`<li><b>${h}</b> ${p}</li>`).join('');
+const qs=[['Do you run our ads?','No. We make the creative; your account and budget stay with you or your media buyer.'],['Who owns the ads?','You do, once they are paid for.'],['What do you need from us?','Product photos, logo, the claims you are happy to use, and who launches the ads.']];
+document.getElementById('qs').innerHTML=qs.map(([q,a])=>`<li><b>${q}</b> ${a}</li>`).join('');
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const chaps=[...document.querySelectorAll('.chap')],btns=[...document.querySelectorAll('#navlist button')];
+const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+const goTo=i=>scrollTo({top:maxScroll()*i/(C-1),behavior:still.matches?'auto':'smooth'});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();goTo(+a.dataset.go)}});
+document.getElementById('home').addEventListener('click',e=>{e.preventDefault();goTo(0)});
+let active=-1;
+function setChapter(p){const i=Math.min(C-1,Math.max(0,Math.round(p*(C-1))));
+ document.getElementById('rail').style.height=(p*100).toFixed(1)+'%';
+ document.getElementById('hint').style.opacity=p>0.03?0:1;
+ if(i===active)return;active=i;
+ chaps.forEach((c,k)=>{c.classList.toggle('on',k===i);c.setAttribute('aria-hidden',k===i?'false':'true');c.inert=k!==i});
+ btns.forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));
+ document.getElementById('cn').textContent=String(i).padStart(2,'0');
+}
+const prog=()=>Math.min(1,Math.max(0,scrollY/maxScroll()));
+addEventListener('scroll',()=>setChapter(prog()),{passive:true});setChapter(prog());
+
+/* ---------- the 3D ocean ---------- */
+try{ if(!window.THREE)throw 0; ocean() }catch(e){ /* the gradient behind the canvas stays as the fallback */ }
+
+function ocean(){
+ const T=THREE,cv=document.getElementById('gl');
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+ const small=innerWidth<760;
+ R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
+ const scene=new T.Scene();
+ const pal=[0x1a6596,0x14578a,0x0f4b7c,0x0c3f6b,0x0a345a,0x0d4670].map(c=>new T.Color(c));
+ const bg=pal[0].clone();scene.background=bg;scene.fog=new T.FogExp2(bg,0.028);
+ const cam=new T.PerspectiveCamera(small?62:52,1,0.1,400);
+
+ // the path: a calm line that wanders forward into the deep
+ const P=[];for(let i=0;i<=46;i++){P.push(new T.Vector3(Math.sin(i*0.55)*5.5+Math.sin(i*0.21)*3,Math.cos(i*0.37)*2.4-i*0.35,-i*11))}
+ const curve=new T.CatmullRomCurve3(P,false,'catmullrom',0.5);
+ const core=new T.Mesh(new T.TubeGeometry(curve,1400,0.045,8,false),new T.MeshBasicMaterial({color:new T.Color(1.0,0.86,0.42)}));
+ const glow=new T.Mesh(new T.TubeGeometry(curve,700,0.2,10,false),new T.MeshBasicMaterial({color:0xf6c945,transparent:true,opacity:.18,blending:T.AdditiveBlending,depthWrite:false}));
+ scene.add(core,glow);
+
+ // chapter stops along the line: soft rings of light
+ const U=k=>0.02+k*(0.9/(C-1));
+ const ringMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false});
+ const rings=names.map((_,k)=>{if(!k)return null;const u=U(k)+0.012,p=curve.getPointAt(u),t=curve.getTangentAt(u);
+  const m=new T.Mesh(new T.TorusGeometry(1.4,0.025,8,96),ringMat.clone());m.position.copy(p);m.lookAt(p.clone().add(t));scene.add(m);return m});
+
+ // drifting particles (plankton, bubbles)
+ const N=small?900:2200,pos=new Float32Array(N*3),seed=new Float32Array(N);
+ for(let i=0;i<N;i++){const u=Math.random(),c=curve.getPointAt(u);pos[i*3]=c.x+(Math.random()-.5)*34;pos[i*3+1]=c.y+(Math.random()-.5)*20;pos[i*3+2]=c.z+(Math.random()-.5)*24;seed[i]=Math.random()*6.28}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
+ const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(220,240,255,.5)');r.addColorStop(1,'rgba(220,240,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+ const dust=new T.Points(pg,new T.PointsMaterial({size:0.22,map:dotTex,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending,color:0xcfe8ff}));
+ scene.add(dust);
+
+ // light rays from the surface
+ const rayTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'rgba(255,255,255,.55)');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(0,0,64,256);
+  const h=g.createLinearGradient(0,0,64,0);h.addColorStop(0,'rgba(0,0,0,1)');h.addColorStop(.5,'rgba(0,0,0,0)');h.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=h;g.fillRect(0,0,64,256);return new T.CanvasTexture(c)})();
+ const rays=new T.Group();for(let i=0;i<9;i++){const m=new T.Mesh(new T.PlaneGeometry(2.2+Math.random()*3,46),new T.MeshBasicMaterial({map:rayTex,transparent:true,opacity:.16+Math.random()*.12,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));
+  m.position.set((i-4)*5.5+Math.random()*3,14,-14-Math.random()*20);m.rotation.z=-0.28+Math.random()*0.12;m.rotation.y=Math.random()*0.6-.3;rays.add(m)}
+ scene.add(rays);
+
+ const camAt=(pp,out)=>{const v=curve.getPointAt(Math.min(0.004+pp*0.9,0.999));return out.set(v.x-(small?1.6:3.0),v.y+(small?-1.5:0.8),v.z+(small?6.2:6.5))};
+ // the work: four ads floating in front of the camera at chapter 1, on the side away from the text
+ const ads=['a/c1a_feed.jpg','a/c2b_feed.jpg','a/v1_feed.jpg','a/v3_feed.jpg'],L=new T.TextureLoader(),panels=[];
+ const c1=camAt(1/(C-1),new T.Vector3());
+ ads.forEach((src,k)=>{const tex=L.load(src);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+  const m=new T.Mesh(new T.PlaneGeometry(small?1.75:1.9,small?2.19:2.375),new T.MeshBasicMaterial({map:tex,color:0xdadada,transparent:true,opacity:0}));
+  if(small)m.position.set(c1.x-1.0+(k%2)*2.0,c1.y+3.9-Math.floor(k/2)*2.5,c1.z-9.5);
+  else m.position.set(c1.x+0.3+k*2.05,c1.y+0.55+(k%2?0.45:-0.35),c1.z-9-k*0.9);
+  m.userData={y:m.position.y,s:k};scene.add(m);panels.push(m)});
+ // the guide: Smiley, modelled in Blender, swims along the line ahead of you
+ const guide={root:null,fins:[],tail:null,crest:null,eyes:[],shines:[],turn:0,lag:0};
+ // drawn in its own pass after the water, so the line never cuts across its face
+ const guideScene=new T.Scene();guideScene.fog=scene.fog;
+ guideScene.add(new T.HemisphereLight(0xd6ecf8,0x123a5c,0.62));
+ const sun=new T.DirectionalLight(0xffffff,0.78);guideScene.add(sun,sun.target);
+ const lineLight=new T.PointLight(0xffd46a,0.45,7,1.6);guideScene.add(lineLight);
+ if(T.GLTFLoader)new T.GLTFLoader().load('a/puffer.json',g=>{
+  const cols={Body:0xf6c945,Ink:0x0b3d63,Shine:0xffffff,Fin:0xeef7ff,Blush:0xf29a52,Spike:0xfff3cf};
+  g.scene.traverse(o=>{if(o.isMesh){const n=o.material.name,c=cols[n];o.material=new T.MeshStandardMaterial({color:c||0xffffff,roughness:n==='Ink'?0.3:0.55,metalness:0,emissive:n==='Shine'?0xffffff:0x000000,emissiveIntensity:n==='Shine'?0.5:0})}});
+  const r=g.scene.getObjectByName('Smiley')||g.scene;
+  ['FinL','FinR'].forEach((n,i)=>{const o=r.getObjectByName(n);if(o)guide.fins.push({o,q:o.quaternion.clone(),s:i?1:-1})});
+  const tl=r.getObjectByName('Tail');if(tl)guide.tail={o:tl,q:tl.quaternion.clone()};
+  const sk=r.getObjectByName('Spikes'),bd=r.getObjectByName('Body');if(sk)guide.spikes=sk;if(bd)guide.body=bd;
+  ['EyeL','EyeR'].forEach(n=>{const o=r.getObjectByName(n);if(o)guide.eyes.push({o,y:o.scale.y})});
+  ['ShineL','ShineR'].forEach(n=>{const o=r.getObjectByName(n);if(o)guide.shines.push(o)});
+  const holder=new T.Group();holder.add(g.scene);holder.scale.setScalar(small?1.15:1.4);guideScene.add(holder);guide.root=holder;
+ },undefined,()=>{});
+ const qF=new T.Quaternion(),qC=new T.Quaternion(),qA=new T.Quaternion(),dummy=new T.Object3D(),AX={y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)};
+ function swim(t,u,target){
+  const g=guide;if(!g.root)return;
+  const um=Math.min(u+0.003,0.995),pt=curve.getPointAt(um),tg=curve.getTangentAt(um);
+  const bob=still.matches?0:Math.sin(t*1.7)*0.09;
+  // held at a steady spot in view (right of the text), stepping aside for the ads at chapter 1
+  cam.updateMatrixWorld();const me=cam.matrixWorld.elements,w1=Math.max(0,1-Math.abs(p*(C-1)-1)*1.6),e1=w1*w1*(3-2*w1);
+  const d=small?7:8,ax=(small?0.3:1.5)+e1*(small?1.5:1.0),ay=(small?1.7:0.8)+e1*(small?-1.5:-2.5);
+  g.root.position.set(cam.position.x-me[8]*d+me[0]*ax+me[4]*(ay+bob),cam.position.y-me[9]*d+me[1]*ax+me[5]*(ay+bob),cam.position.z-me[10]*d+me[2]*ax+me[6]*(ay+bob));
+  // scrolling = swims ahead (you see its tail); resting = turns round to smile at you
+  g.lag+=(Math.abs(target-p)-g.lag)*0.2;
+  const want=still.matches?0:Math.min(1,g.lag*60);g.turn+=(want-g.turn)*(want>g.turn?0.12:0.035);
+  dummy.position.copy(g.root.position);dummy.lookAt(g.root.position.clone().add(tg));qF.copy(dummy.quaternion);
+  dummy.lookAt(cam.position.x+0.6,cam.position.y-0.3,cam.position.z);qC.copy(dummy.quaternion);
+  const e=g.turn*g.turn*(3-2*g.turn);g.root.quaternion.copy(qC).slerp(qF,e);
+  if(!still.matches)g.root.rotateZ(Math.sin(t*1.7+0.6)*0.06*(1-e)+Math.sin(t*9)*0.03*e);
+  // fins, tail and crest: lazy paddle at rest, quick strokes while swimming
+  const sp=still.matches?0:1.8+e*7,amp=still.matches?0:0.22+e*0.38,ph=t*sp;
+  g.fins.forEach(f=>{qA.setFromAxisAngle(AX.z,f.s*Math.sin(ph+(f.s>0?0:0.35))*amp);f.o.quaternion.copy(f.q).premultiply(qA)});
+  if(g.tail){qA.setFromAxisAngle(AX.y,Math.sin(ph*0.9)*(still.matches?0:0.25+e*0.35));g.tail.o.quaternion.copy(g.tail.q).premultiply(qA)}
+  // puffer: breathes and puffs its spikes at rest, smooths them down to swim
+  if(g.spikes){const br=still.matches?0:0.5+0.5*Math.sin(t*2.2);g.spikes.scale.setScalar(1+0.07*br*(1-e)-0.05*e);if(g.body)g.body.scale.setScalar(1+0.025*br*(1-e))}
+  // blink every few seconds
+  const bl=still.matches?1:(((t%4.3)<0.13)?0.12:1);g.eyes.forEach(x=>x.o.scale.y=x.y*bl);g.shines.forEach(o=>o.visible=bl>0.5);
+  sun.position.set(g.root.position.x-3,g.root.position.y+8,g.root.position.z+4);sun.target.position.copy(g.root.position);
+  lineLight.position.set(pt.x,pt.y,pt.z);
+ }
+ // post: bloom
+ let composer=null,bloom=null;
+ if(T.EffectComposer&&T.UnrealBloomPass){composer=new T.EffectComposer(R);composer.addPass(new T.RenderPass(scene,cam));
+  const gp=new T.RenderPass(guideScene,cam);gp.clear=false;gp.clearDepth=true;composer.addPass(gp);
+  bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),0.7,0.5,0.8);composer.addPass(bloom)}
+
+ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();composer&&composer.setSize(w,h)}
+ addEventListener('resize',size);size();
+
+ let p=prog(),px=0,py=0,tpx=0,tpy=0,vis=true;
+ if(!still.matches)addEventListener('pointermove',e=>{tpx=(e.clientX/innerWidth-.5);tpy=(e.clientY/innerHeight-.5)},{passive:true});
+ document.addEventListener('visibilitychange',()=>{vis=!document.hidden});
+ const tmp=new T.Vector3(),look=new T.Vector3(),up=new T.Vector3(0,1,0);
+ const clock=new T.Clock();
+ function frame(){
+  requestAnimationFrame(frame);if(!vis)return;
+  const t=clock.getElapsedTime(),target=prog();
+  p+=still.matches?(target-p):(target-p)*0.07;
+  px+=(tpx-px)*0.05;py+=(tpy-py)*0.05;
+  const u=0.004+p*0.9;
+  curve.getPointAt(Math.min(u,0.999),tmp);curve.getPointAt(Math.min(u+0.028,1),look);
+  camAt(p,cam.position);cam.position.x+=px*1.6;cam.position.y-=py*1.0;
+  cam.lookAt(look.x-(small?1.4:2.4)+px*1.2,look.y+(small?1.3:0.7)-py*.6,look.z);
+  // water colour deepens chapter by chapter
+  const f=p*(C-1),a=Math.floor(f),b=Math.min(C-1,a+1);bg.copy(pal[a]).lerp(pal[b],f-a);scene.fog.color.copy(bg);
+  rays.position.set(cam.position.x,cam.position.y,cam.position.z-6);rays.children.forEach((m,i)=>{m.material.opacity=(0.13+0.08*Math.sin(t*0.4+i*1.7))*(1-p*0.6)});
+  rings.forEach((m,k)=>{if(!m)return;const near=Math.abs(p*(C-1)-k);m.material.opacity=0.25+0.6*Math.max(0,1-near);m.material.color.set(near<0.5?0xf6c945:0xffffff);if(!still.matches)m.rotation.z=t*0.15*(k%2?1:-1)});
+  const near1=Math.max(0,1-Math.abs(p*(C-1)-1)*1.6);panels.forEach(m=>{m.material.opacity=near1;m.visible=near1>0.01;if(!still.matches){m.position.y=m.userData.y+Math.sin(t*0.6+m.userData.s)*0.12;}m.lookAt(cam.position)});
+  if(!still.matches){dust.rotation.y=Math.sin(t*0.05)*0.03;dust.position.y=Math.sin(t*0.2)*0.3}
+  glow.material.opacity=0.15+0.05*Math.sin(t*1.3);
+  swim(t,u,target);
+  if(composer)composer.render();else{R.autoClear=false;R.clear();R.render(scene,cam);R.clearDepth();R.render(guideScene,cam)}
+ }
+ frame();
+}
+}
+</script>
