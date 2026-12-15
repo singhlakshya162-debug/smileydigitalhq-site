@@ -21,7 +21,7 @@ test('nav changes chapter', async () => {
     await settle(page, i);
     assert.equal(await page.textContent('#cn'), '0' + i);
     assert.deepEqual(await page.$$eval('#navlist button', bs => bs.map(b => b.getAttribute('aria-current'))),
-      IDS.map((_, k) => String(k === i)));
+      IDS.map((_, k) => k === i ? 'step' : null));
     assert.equal(await page.evaluate(() => location.hash), '#' + IDS[i]);
     assert.equal(await page.evaluate(() => document.activeElement.id), IDS[i] + '-h');
   }

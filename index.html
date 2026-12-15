@@ -146,7 +146,13 @@
   if (!b || !a) return;
   b.addEventListener('click', function () {
     var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(a.textContent).then(done, function () {});
+    // no clipboard access (some in-app browsers): select the address so it can be copied by hand
+    var sel = function () {
+      var r = document.createRange(); r.selectNodeContents(a);
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘C' : 'Ctrl+C';
+    };
+    try { navigator.clipboard.writeText(a.textContent).then(done, sel); } catch (e) { sel(); }
   });
 })();
 </script>

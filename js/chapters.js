@@ -45,7 +45,7 @@
       c.inert = !flat && !on;
       c.setAttribute('aria-hidden', !flat && !on ? 'true' : 'false');
     });
-    btns.forEach(function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    btns.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     if (cn) cn.textContent = String(i).padStart(2, '0');
     if (fromScrollEvent && location.hash !== '#' + ids[i]) history.replaceState(history.state, '', '#' + ids[i]);
     listeners.forEach(function (fn) { fn(i); });
@@ -110,7 +110,11 @@
   });
 
   // when the 3D scene gives up, fall back to the stacked page at the same chapter
+  // (only when no-gl flips: translation tools and extensions add their own classes)
+  var wasStacked = stacked();
   new MutationObserver(function () {
+    if (stacked() === wasStacked) return;
+    wasStacked = stacked();
     var keep = Math.max(0, active);
     active = -1; setActive(keep, false);
     goTo(keep, { push: false, instant: true });

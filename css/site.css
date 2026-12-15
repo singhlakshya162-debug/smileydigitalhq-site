@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 
 /* ---------- content (stacked page) ---------- */
 .chapters{padding:calc(var(--bar-h) + 6vh) max(var(--gut),env(safe-area-inset-right,0px)) 10vh max(var(--gut),env(safe-area-inset-left,0px))}
-.chap{max-width:720px;padding:9vh 0}
+.chap{max-width:720px;padding:9vh 0;scroll-margin-top:var(--bar-h)}
 .kick{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;margin-bottom:14px}
 .kick b{color:var(--sun);font-weight:600}
 .kick::after{content:"";width:48px;height:1px;background:rgba(255,255,255,.3);order:1}
@@ -73,8 +73,8 @@ html.js .count{visibility:visible}
 html.js:not(.no-gl) .chap-nav{display:flex;position:fixed;z-index:5;right:max(var(--gut),env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);gap:16px;align-items:stretch}
 .chap-nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;text-align:right}
 .chap-nav button{all:unset;cursor:pointer;display:block;padding:6px 0;font-size:13px;color:var(--dim);transition:color .3s;min-height:28px}
-.chap-nav button:hover,.chap-nav button[aria-current=true]{color:var(--ink)}
-.chap-nav button span{color:var(--sun);opacity:0;margin-right:8px;transition:opacity .3s}.chap-nav button[aria-current=true] span{opacity:1}
+.chap-nav button:hover,.chap-nav button[aria-current=step]{color:var(--ink)}
+.chap-nav button span{color:var(--sun);opacity:0;margin-right:8px;transition:opacity .3s}.chap-nav button[aria-current=step] span{opacity:1}
 .chap-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:4px;border-radius:4px}
 .rail{width:2px;background:rgba(255,255,255,.16);position:relative;border-radius:2px}
 .rail i{position:absolute;left:0;top:0;width:2px;background:var(--sun);border-radius:2px;height:0}
