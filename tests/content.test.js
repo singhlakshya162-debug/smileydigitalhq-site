@@ -36,8 +36,20 @@ test('head tags kept', async () => {
   assert.match(icon, /%23f6c945/i); assert.match(icon, /%230b3d63/i);
 });
 
+// copy added since the redesign, approved by the owner
+const ADDED = [
+  'Websites',
+  'Fast, custom websites that turn ad clicks into enquiries, built for phones first, from simple landing pages to scroll journeys like this one.',
+];
+
+test('websites are listed as a service', async () => {
+  const items = await page.$$eval('#make .services li', ls => ls.map(l => [l.querySelector('h3').textContent, l.querySelector('p').textContent]));
+  assert.deepEqual(items[items.length - 1].map(norm), ADDED);
+  assert.equal(items.length, 5);
+});
+
 test('copy is from the live page', async () => {
-  const oldText = norm(await oldPage.evaluate(() => document.body.textContent));
+  const oldText = norm(await oldPage.evaluate(() => document.body.textContent)) + ' ' + ADDED.join(' ');
   const texts = await page.$$eval('main p, main summary, main h3, main li', els =>
     els.filter(e => !e.querySelector('p,h3,summary')).map(e => e.textContent));
   assert.ok(texts.length > 25, 'expected the full content, got ' + texts.length + ' blocks');
