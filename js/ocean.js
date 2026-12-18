@@ -86,7 +86,9 @@
     // between the text and the chapter list on wide screens, across the top on phones.
     // grid: cols, gx/gy = centre as a fraction of half-width/half-height, ah = picture height,
     // ref = image height (px) that gets height ah (else every picture is ah tall), jit = up/down offset by column,
-    // stag = left/right offset by row (a conversation). Separate values for phones and wide screens.
+    // al = 'l'/'r' per picture: align it left or right in its column and push it out by stag (a conversation).
+    // Separate values for phones and wide screens. On wide screens the group shrinks, if it must, to fit between
+    // the text and the chapter list (tablets in landscape).
     var L = new T.TextureLoader(), props = [], unit = new T.PlaneGeometry(1, 1), pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
     var grids = {};
     function addProps(k, srcs, grid) {
@@ -126,13 +128,23 @@
           return { w: w, h: h, c: c, r: r };
         });
         var totW = colW.reduce(function (a, b) { return a + b + gap; }, -gap), totH = rowH.reduce(function (a, b) { return a + b + gap; }, -gap);
+        var spread = totW + 2 * (g.stag || 0), fit = 1, cx = g.gx * hw;
+        if (!small) {
+          // room between the text and the chapter list, as a fraction of the half-width
+          var ch = document.querySelector('section.chap'), nv = document.querySelector('.chap-nav ol');
+          var l0 = ch ? (ch.getBoundingClientRect().right + 16) / innerWidth * 2 - 1 : -1, nr = nv && nv.getBoundingClientRect();
+          var r0 = nr && nr.width ? (nr.left - 16) / innerWidth * 2 - 1 : 1, room = (r0 - l0) * hw;
+          if (room > 0 && spread > room) fit = room / spread;
+          cx = Math.min(Math.max(cx, l0 * hw + spread * fit / 2), r0 * hw - spread * fit / 2);
+        }
         mine.forEach(function (pm, j) {
-          var z = size[j], x0 = -totW / 2, y0 = totH / 2;
+          var z = size[j], x0 = -totW / 2, y0 = totH / 2, al = g.al && g.al[j];
           for (var c = 0; c < z.c; c++) x0 += colW[c] + gap;
           for (var r = 0; r < z.r; r++) y0 -= rowH[r] + gap;
-          var ax = g.gx * hw + x0 + colW[z.c] / 2 + (g.stag ? (z.r % 2 ? g.stag : -g.stag) : 0);
-          var ay = g.gy * hh + y0 - rowH[z.r] / 2 + (g.jit ? (z.c % 2 ? -g.jit : g.jit) : 0);
-          pm.scale.set(z.w, z.h, 1);
+          var lx = x0 + (al === 'l' ? z.w / 2 - (g.stag || 0) : al === 'r' ? colW[z.c] - z.w / 2 + (g.stag || 0) : colW[z.c] / 2);
+          var ax = cx + lx * fit;
+          var ay = g.gy * hh + (y0 - rowH[z.r] / 2 + (g.jit ? (z.c % 2 ? -g.jit : g.jit) : 0)) * fit;
+          pm.scale.set(z.w * fit, z.h * fit, 1);
           pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
           pm.userData.y = pm.position.y;
         });
@@ -142,8 +154,9 @@
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.3, ah: 2.05, jit: 0.12 } });
     addProps(2, ['assets/props/site-desktop.webp', 'assets/props/site-phone.webp'],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
-    addProps(3, ['assets/props/card-1.webp', 'assets/props/card-2.webp', 'assets/props/card-3.webp', 'assets/props/card-4.webp'],
-      { small: { cols: 1, gx: 0, gy: 0.46, ah: 1.15, ref: 315, gap: 0.08, stag: 0.28 }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.3 } });
+    var talk = ['l', 'l', 'r', 'l', 'r'];
+    addProps(3, ['assets/props/label.webp', 'assets/props/card-1.webp', 'assets/props/card-2.webp', 'assets/props/card-3.webp', 'assets/props/card-4.webp'],
+      { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.15, al: talk } });
 
     // bloom on capable devices; a second pass draws the mascot on top
     var composer = null;

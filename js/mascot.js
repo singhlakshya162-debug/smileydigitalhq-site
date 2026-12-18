@@ -56,9 +56,20 @@
     var d = small ? 7 : 8, hw = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
     // on phones it swims right off the screen to leave room for the pictures
     var ax = small ? 0.3 + e1 * (hw * 1.35 - 0.3) : 1.5 + e1 * 1.0, ay = (small ? 2.5 : 0.8) + e1 * (small ? -2.3 : -2.5) + bob;
+    var fitS = 1;
+    // wide screens: stay between the text and the chapter list (tablets in landscape have little room there)
+    if (!small && !short) {
+      var nv = document.querySelector('.chap-nav ol'), nr = nv && nv.getBoundingClientRect(), ch = document.querySelector('section.chap');
+      if (nr && nr.width && ch) {
+        var R = 1.05, l0 = ((ch.getBoundingClientRect().right + 12) / innerWidth * 2 - 1) * hw, r0 = ((nr.left - 12) / innerWidth * 2 - 1) * hw;
+        // too narrow for the puffer: shrink it to fit and centre it in the gap
+        if (r0 - l0 < 2 * R) { fitS = Math.max(0.6, (r0 - l0) / (2 * R)); ax = (l0 + r0) / 2; }
+        else ax = Math.min(Math.max(ax, l0 + R), r0 - R);
+      }
+    }
     // short landscape screens: between the narrowed text and the chapter list
     if (short) { ax = 0.38 * hw; ay = 0.05 * hw / cam.aspect + bob; }
-    g.root.scale.setScalar(small || short ? 1.15 : 1.4);
+    g.root.scale.setScalar((small || short ? 1.15 : 1.4) * fitS);
     g.root.position.set(cam.position.x - me[8] * d + me[0] * ax + me[4] * ay,
       cam.position.y - me[9] * d + me[1] * ax + me[5] * ay,
       cam.position.z - me[10] * d + me[2] * ax + me[6] * ay);

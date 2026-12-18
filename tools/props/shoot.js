@@ -1,6 +1,7 @@
 // Makes the pictures for the websites (02) and agents (03) chapters:
 //   assets/props/site-desktop.webp  the home page in a browser frame
 //   assets/props/site-phone.webp    /example/ in a phone frame
+//   assets/props/label.webp         the "Example conversation" label shown above the cards
 //   assets/props/card-1..4.webp     the example HALYARD support conversation (tools/props/cards.html)
 // Run: node tools/props/shoot.js   (needs Playwright's Chromium; WebP comes from Chromium's own encoder)
 const { chromium } = require('playwright');
@@ -59,13 +60,13 @@ async function frame(page, shot, kind) {
   await webp(tool, await frame(tool, exShot, 'phone'), 'site-phone.webp', 0.8, 420);
 
   // 03: one image per message, transparent around the bubble (room left for its shadow)
-  const cards = await (await b.newContext({ viewport: { width: 620, height: 900 }, deviceScaleFactor: 1.5 })).newPage();
+  const cards = await (await b.newContext({ viewport: { width: 620, height: 1100 }, deviceScaleFactor: 1.5 })).newPage();
   await cards.goto(srv.url + '/tools/props/cards.html');
   await cards.evaluate(() => document.fonts.ready);
-  for (let n = 1; n <= 4; n++) {
-    const bb = await cards.locator('#card-' + n).boundingBox(), m = 18;
+  for (const id of ['label', 'card-1', 'card-2', 'card-3', 'card-4']) {
+    const bb = await cards.locator('#' + id).boundingBox(), m = 18;
     const png = await cards.screenshot({ omitBackground: true, clip: { x: bb.x - m, y: bb.y - m / 2, width: bb.width + 2 * m, height: bb.height + 2 * m } });
-    await webp(tool, png, `card-${n}.webp`, 0.85, 900);
+    await webp(tool, png, `${id}.webp`, 0.85, 900);
   }
   await b.close(); await srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

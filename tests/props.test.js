@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const { startServer, ROOT } = require('./serve');
 const { openPage, closeAll, IDX } = require('./helpers');
 
-const FILES = ['site-desktop', 'site-phone', 'card-1', 'card-2', 'card-3', 'card-4'].map(n => 'assets/props/' + n + '.webp');
+const FILES = ['site-desktop', 'site-phone', 'label', 'card-1', 'card-2', 'card-3', 'card-4'].map(n => 'assets/props/' + n + '.webp');
 let srv;
 before(async () => { srv = await startServer(); });
 after(async () => { await closeAll(); await srv.close(); });
@@ -91,7 +91,7 @@ test('each prop chapter shows only its own props', async () => {
     } else assert.equal(s.length, 0, `chapter ${i} shows props`);
   }
   assert.equal(await page.evaluate(() => Ocean.props.filter(m => m.userData.k === 2).length), 2);
-  assert.equal(await page.evaluate(() => Ocean.props.filter(m => m.userData.k === 3).length), 4);
+  assert.equal(await page.evaluate(() => Ocean.props.filter(m => m.userData.k === 3).length), 5);
   assert.deepEqual(errors.filter(e => e.startsWith('pageerror')), []);
 });
 
@@ -120,4 +120,28 @@ test('a missing prop image breaks nothing', async () => {
     assert.ok(await page.locator(`section.chap:nth-of-type(${i + 1}) h2`).isVisible());
   }
   assert.deepEqual(errors.filter(e => e.startsWith('pageerror')), []);
+});
+
+// the 3D cards must say they are an example, in letters a visitor can read
+test('the example label reads in 3D', async () => {
+  for (const [w, h] of [[1280, 800], [1180, 820], [390, 844], [360, 640]]) {
+    const { page } = await openPage(null, { width: w, height: h });
+    await page.goto(srv.url + '/');
+    await ready(page);
+    await arrive(page, IDX.agents);
+    await page.waitForTimeout(800);
+    const r = await page.evaluate(() => {
+      const T = THREE, v = new T.Vector3();
+      const m = Ocean.props.find(o => /label\.webp$/.test(o.userData.src));
+      if (!m || !m.visible) return null;
+      m.updateMatrixWorld();
+      const a = m.geometry.attributes.position; let y0 = 1e9, y1 = -1e9;
+      for (let k = 0; k < a.count; k++) { v.fromBufferAttribute(a, k).applyMatrix4(m.matrixWorld).project(Ocean.cam); const y = (1 - v.y) / 2 * innerHeight; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const bar = Math.max(...[...document.querySelector('header.bar').children].map(c => c.getBoundingClientRect().bottom));
+      return { h: y1 - y0, top: y0, bar };
+    });
+    assert.ok(r, `${w}x${h}: no example label shown with the cards`);
+    assert.ok(r.h >= 22, `${w}x${h}: example label only ${r.h.toFixed(1)}px tall`);
+    assert.ok(r.top >= r.bar, `${w}x${h}: example label at ${r.top.toFixed(0)} is under the header (${r.bar.toFixed(0)})`);
+  }
 });

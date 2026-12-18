@@ -161,6 +161,15 @@ test('resizing on the agents chapter re-lays the scene', async () => {
   }
 });
 
+test('tablet landscape: the pictures stay clear of the chapter list and the text', async () => {
+  for (const [w, h] of [[1180, 820], [1024, 768], [1100, 700]]) {
+    const { page } = await openPage(null, { width: w, height: h });
+    await page.goto(srv.url + '/');
+    await ready(page);
+    await checkChapters(page, `${w}x${h}`, [IDX.ads, IDX.sites, IDX.agents]);
+  }
+});
+
 test('tablets and narrow windows: the chapter stays clear of the chapter list', async () => {
   for (const [w, h] of [[768, 1024], [800, 1024], [834, 1194], [800, 600], [820, 700]]) {
     const { page } = await openPage(null, { width: w, height: h });
