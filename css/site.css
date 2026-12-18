@@ -50,8 +50,16 @@ h3{font-size:16px;font-weight:600;margin:0 0 2px;color:var(--ink)}
 .services p,.rules p{margin:0}
 .list{gap:8px}.list li{color:var(--soft);padding-left:22px;position:relative}
 .small{font-size:13px;color:var(--dim)!important;margin:8px 0 0!important}
-.ads-flat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 4px;max-width:600px}
+/* flat pictures in the panel: shown when there is no 3D scene, and on short screens */
+.flat{display:grid;gap:10px;margin:18px 0 4px;max-width:600px}
+.flat img{display:block;width:100%;height:auto}
+.ads-flat{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ads-flat img{border-radius:6px;aspect-ratio:4/5;object-fit:cover}
+.sites-flat{grid-template-columns:2fr 1fr;align-items:end}
+.agents-flat{grid-template-columns:1fr;gap:0;max-width:420px}
+.agents-flat img{width:88%}
+.agents-flat img:nth-child(even){justify-self:end}
+.flat-label{margin-top:0}
 @media(max-width:560px){.ads-flat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 details{border-top:1px solid rgba(255,255,255,.16);padding:10px 0}
 details:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
@@ -93,7 +101,7 @@ html.js:not(.no-gl) .chap{text-shadow:0 1px 14px rgba(4,24,42,.7)}
 html.js:not(.no-gl) .chap .btn{text-shadow:none}
 html.js:not(.no-gl) .chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .1s,transform .7s ease .1s,visibility 0s;pointer-events:auto}
 html.js:not(.no-gl) .panel{flex:1 1 auto;min-height:0;overflow:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
-html.js:not(.no-gl) .ads-flat{display:none}
+html.js:not(.no-gl) .flat{display:none}
 html.js:not(.no-gl) #track{height:calc(9 * 120vh)}
 @media(max-width:760px),(max-aspect-ratio:4/5){
   html.js:not(.no-gl) .chap-nav{top:27vh;height:46vh;transform:none}
@@ -109,7 +117,9 @@ html.js:not(.no-gl) #track{height:calc(9 * 120vh)}
    and the example ads inside the panel instead of floating over the text */
 @media(min-width:761px) and (max-height:520px){
   html.js:not(.no-gl) .chap{max-width:min(640px,54vw)}
-  html.js:not(.no-gl) .ads-flat{display:grid}
+  html.js:not(.no-gl) .flat{display:grid}
 }
 @media(max-height:520px){h1,h2{font-size:clamp(26px,4.2vw,40px);margin-bottom:10px}:root{--bar-h:64px;--bottom:16px}.bar{padding-top:12px}}
+/* nine chapters: a compact chapter list so it fits between the header and the bottom of a short screen */
+@media(max-height:520px){.chap-nav ol{gap:0}.chap-nav button{min-height:24px;padding:0;line-height:24px}}
 @media(prefers-reduced-motion:reduce){html.js .chap,html.js .chap.on{transition:none;transform:none}.scrollhint i{animation:none}}

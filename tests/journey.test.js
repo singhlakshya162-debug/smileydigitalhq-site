@@ -163,6 +163,25 @@ test('tablets and narrow windows: the chapter stays clear of the chapter list', 
   }
 });
 
+test('the chapter list stays clear of the header', async () => {
+  for (const [w, h] of [[844, 390], [740, 360], [1280, 800], [800, 600], [1366, 600]]) {
+    const { page } = await openPage(null, { width: w, height: h });
+    await page.goto(srv.url + '/');
+    await page.waitForFunction(() => document.documentElement.dataset.gl === 'on', null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      const nav = document.querySelector('.chap-nav ol'), bar = document.querySelector('header.bar');
+      if (getComputedStyle(nav).display === 'none') return null;
+      const n = nav.getBoundingClientRect(), b = [...bar.children].map(c => c.getBoundingClientRect()).reduce((m, c) => Math.max(m, c.bottom), 0);
+      const items = [...nav.querySelectorAll('button')].map(x => x.getBoundingClientRect().height);
+      return { top: n.top, bottom: n.bottom, bar: b, ih: innerHeight, minItem: Math.min(...items) };
+    });
+    if (!r) continue;
+    assert.ok(r.top >= r.bar + 4, `${w}x${h}: chapter list top ${r.top} runs into the header (${r.bar})`);
+    assert.ok(r.bottom <= r.ih, `${w}x${h}: chapter list bottom ${r.bottom} below the screen`);
+    assert.ok(r.minItem >= 24, `${w}x${h}: chapter buttons ${r.minItem}px tall, under 24px`);
+  }
+});
+
 test('reference pages under tools/ are not indexed', () => {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   for (const f of walk(path.join(ROOT, 'tools')).filter(f => f.endsWith('.html')))

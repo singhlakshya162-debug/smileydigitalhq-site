@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Agent cards (source for assets/props/card-*.webp)</title>
+<!-- An example support conversation for the made-up brand HALYARD (see /example/halyard/).
+     tools/props/shoot.js screenshots each .card with a transparent background. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+  html,body{margin:0;background:transparent}
+  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding:24px;display:flex;flex-direction:column;gap:80px;width:560px}
+  .card{box-sizing:border-box;width:440px;padding:20px 24px 22px;border-radius:26px;font-size:24px;line-height:1.38;box-shadow:0 10px 30px rgba(4,24,42,.35)}
+  .card small{display:block;font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+  .you{background:#fff;color:#0b3d63;border-bottom-left-radius:8px}
+  .you small{color:#5b7a93}
+  .agent{background:#0b3d63;color:#fff;border:2px solid #f6c945;border-bottom-right-radius:8px;width:480px}
+  .agent small{color:#f6c945}
+</style>
+</head>
+<body>
+  <div class="card you" id="card-1"><small>Example conversation · Customer</small>Where's my order?</div>
+  <div class="card agent" id="card-2"><small>HALYARD support · AI agent</small>Your order shipped yesterday and is due on Thursday. Here's your tracking link.</div>
+  <div class="card you" id="card-3"><small>Customer</small>Can I take this while pregnant?</div>
+  <div class="card agent" id="card-4"><small>HALYARD support · AI agent</small>I'll pass this to our team so the right person can answer.</div>
+</body>
+</html>

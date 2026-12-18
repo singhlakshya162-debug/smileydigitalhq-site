@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
   '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4',
-  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain' };
 
 function startServer() {
   if (process.env.BASE_URL) return Promise.resolve({ url: process.env.BASE_URL.replace(/\/$/, ''), close: async () => {} });
