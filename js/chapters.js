@@ -76,9 +76,12 @@
     setActive(fromScroll(), true);
   }
 
+  // old links: #make was the ads chapter before it was renamed
+  function alias(h) { return h === 'make' ? 'ads' : h; }
+
   // a bare URL (Back to the page as first opened) means the first chapter
   function fromHash(instant, bareIsTop) {
-    var h = location.hash.slice(1), i = h ? ids.indexOf(h) : (bareIsTop ? 0 : -1);
+    var h = alias(location.hash.slice(1)), i = h ? ids.indexOf(h) : (bareIsTop ? 0 : -1);
     if (i < 0) return false;
     goTo(i, { push: false, instant: instant });
     return true;
@@ -87,7 +90,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-go], a[href^="#"]');
     if (!a) return;
-    var i = a.hasAttribute('data-go') ? +a.getAttribute('data-go') : ids.indexOf(a.getAttribute('href').slice(1));
+    var i = a.hasAttribute('data-go') ? +a.getAttribute('data-go') : ids.indexOf(alias(a.getAttribute('href').slice(1)));
     if (i < 0 || isNaN(i)) return;
     e.preventDefault();
     goTo(i, { focus: true });

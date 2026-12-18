@@ -4,26 +4,26 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
 const { startServer, ROOT } = require('./serve');
-const { openPage, closeAll } = require('./helpers');
+const { openPage, closeAll, IDX } = require('./helpers');
 
 let srv;
 before(async () => { srv = await startServer(); });
 after(async () => { await closeAll(); await srv.close(); });
 const settle = (page, i) => page.waitForFunction(i => window.SD && SD.active() === i &&
   document.querySelectorAll('section.chap')[i].classList.contains('on'), i, { timeout: 8000 });
-const chapTop = (page, i) => page.evaluate(i => (document.documentElement.scrollHeight - innerHeight) * i / 6, i);
+const chapTop = (page, i) => page.evaluate(i => (document.documentElement.scrollHeight - innerHeight) * i / (SD.count - 1), i);
 
 test('scrolling over a chapter panel moves to the next chapter', async () => {
   const { page } = await openPage(null);
   await page.goto(srv.url + '/');
   await page.waitForFunction(() => document.documentElement.dataset.gl === 'on', null, { timeout: 8000 });
-  await page.evaluate(() => SD.goTo(3));
-  await settle(page, 3);
+  await page.evaluate(i => SD.goTo(i), IDX.about);
+  await settle(page, IDX.about);
   await page.waitForTimeout(300);
   const box = await page.locator('#about .panel').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let n = 0; n < 8; n++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(60); }
-  await page.waitForFunction(() => SD.active() > 3, null, { timeout: 3000 });
+  await page.waitForFunction(i => SD.active() > i, IDX.about, { timeout: 3000 });
 });
 
 test('a phone address bar hiding does not move the page', async () => {
@@ -43,11 +43,11 @@ test('Back after a CTA click returns to the first chapter', async () => {
   await page.goto(srv.url + '/');
   await page.waitForFunction(() => !!window.SD);
   await page.click('header .cta');
-  await settle(page, 6);
+  await settle(page, IDX.contact);
   // a visitor reads the contact chapter before pressing Back
   await page.waitForFunction(() => scrollY > document.documentElement.scrollHeight - innerHeight - 5, null, { timeout: 5000 });
   await page.goBack();
-  await settle(page, 0);
+  await settle(page, IDX.top);
   await page.waitForFunction(() => scrollY < 5, null, { timeout: 3000 }).catch(async e => { throw new Error('scrollY stayed ' + await page.evaluate(() => [scrollY, SD.active(), location.href])); });
   assert.equal(await page.textContent('#cn'), '00');
 });
@@ -123,7 +123,7 @@ async function checkChapters(page, label, list = [0, 1]) {
     await settle(page, i);
     // wait for the camera to finish easing to the chapter (software rendering is slow, so watch its progress)
     await page.evaluate(() => { if (!window.__eased) { window.__eased = 1; Ocean.onFrame((t, p, tg) => { window.__gap = Math.abs(tg - p); window.__frame = (window.__frame || 0) + 1; }); } });
-    await page.waitForFunction(i => Math.abs(SD.progress() - i / 6) < 0.001, i, { timeout: 15000 });
+    await page.waitForFunction(i => Math.abs(SD.progress() - i / (SD.count - 1)) < 0.001, i, { timeout: 15000 });
     await page.waitForFunction(() => window.__gap !== undefined && window.__gap < 0.0005, null, { timeout: 30000 });
     const f = await page.evaluate(() => window.__frame);
     await page.waitForFunction(f => window.__frame > f + 1, f, { timeout: 10000 });
@@ -154,7 +154,7 @@ test('tablets and narrow windows: the chapter stays clear of the chapter list', 
   for (const [w, h] of [[768, 1024], [800, 1024], [834, 1194], [800, 600], [820, 700]]) {
     const { page } = await openPage(null, { width: w, height: h });
     await page.goto(srv.url + '/#faq');
-    await settle(page, 5);
+    await settle(page, IDX.faq);
     const r = await page.evaluate(() => {
       const nav = document.querySelector('.chap-nav ol').getBoundingClientRect(), c = document.getElementById('faq').getBoundingClientRect();
       return { right: c.right, nav: nav.width ? nav.left : Infinity };

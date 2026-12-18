@@ -33,7 +33,7 @@ test('webgl unavailable falls back', async () => {
   const { page, errors } = await openPage(null, { webgl: false });
   await page.goto(srv.url + '/');
   await page.waitForFunction(() => document.documentElement.classList.contains('no-gl'), null, { timeout: 5000 });
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < await page.evaluate(() => SD.count); i++) {
     await page.evaluate(i => SD.goTo(i), i);
     await page.waitForTimeout(300);
     const id = await page.evaluate(i => document.querySelectorAll('section.chap')[i].id, i);

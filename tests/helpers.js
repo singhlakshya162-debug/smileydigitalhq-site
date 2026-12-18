@@ -18,4 +18,6 @@ async function openPage(_b, { width = 1280, height = 800, js = true, reducedMoti
   return { page, errors, ctx };
 }
 async function closeAll() { for (const k in browsers) { await browsers[k].close(); delete browsers[k]; } }
-module.exports = { openPage, closeAll };
+// chapter indices by id, so tests never hard-code a chapter number
+const IDX = { top: 0, ads: 1, sites: 2, agents: 3, pilot: 4, about: 5, rules: 6, faq: 7, contact: 8 };
+module.exports = { openPage, closeAll, IDX };

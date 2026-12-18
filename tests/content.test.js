@@ -1,4 +1,4 @@
-// Task 2: the homepage content as a plain page (JavaScript off), plus the 404 page.
+// The homepage content as a plain page (JavaScript off), plus the 404 page.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
@@ -6,7 +6,8 @@ const { startServer, ROOT } = require('./serve');
 const { openPage, closeAll } = require('./helpers');
 
 const OLD = execSync('git show 5ad2024:index.html', { cwd: ROOT, encoding: 'utf8' });
-const IDS = ['top', 'make', 'pilot', 'about', 'rules', 'faq', 'contact'];
+const IDS = ['top', 'ads', 'sites', 'agents', 'pilot', 'about', 'rules', 'faq', 'contact'];
+const PILOT_MAILTO = "mailto:lakshya@smileydigitalhq.com?subject=Pilot%20request&body=Brand%3A%0AProduct%20for%20the%20pilot%3A%0AWho%20will%20launch%20the%20ads%20(you%20or%20your%20media%20buyer)%3A%0ALink%20to%20the%20ad%20you%27re%20running%20now%3A%0A";
 const norm = s => s.replace(/\s+/g, ' ').trim();
 let srv, page, oldPage;
 
@@ -19,53 +20,86 @@ before(async () => {
 });
 after(async () => { await closeAll(); await srv.close(); });
 
-test('seven chapters in order', async () => {
+test('nine chapters in order', async () => {
   assert.deepEqual(await page.$$eval('section.chap', s => s.map(x => x.id)), IDS);
   assert.equal(await page.locator('h1').count(), 1);
   assert.equal(await page.locator('#top h1').count(), 1);
+  assert.equal(norm(await page.locator('.count').textContent()), '00 / 08');
+  assert.deepEqual((await page.$$eval('#navlist button', bs => bs.map(b => b.lastChild.textContent))),
+    ['Home', 'Meta ads', 'Websites', 'AI agents', 'The pilot', 'About', 'How we work', 'Questions', 'Say hello']);
 });
 
 test('head tags kept', async () => {
   assert.equal(await page.title(), 'Smiley Digital');
   const get = (p, sel, attr) => p.$eval(sel, (e, a) => e.getAttribute(a), attr);
-  for (const [sel, attr] of [['meta[name="description"]', 'content'], ['link[rel="canonical"]', 'href'],
+  for (const [sel, attr] of [['link[rel="canonical"]', 'href'],
     ['meta[property="og:type"]', 'content'], ['meta[property="og:url"]', 'content'],
-    ['meta[property="og:title"]', 'content'], ['meta[property="og:description"]', 'content']])
+    ['meta[property="og:title"]', 'content']])
     assert.equal(await get(page, sel, attr), await get(oldPage, sel, attr), sel);
   const icon = await get(page, 'link[rel="icon"]', 'href');
   assert.match(icon, /%23f6c945/i); assert.match(icon, /%230b3d63/i);
 });
 
-// copy added since the redesign, approved by the owner
-const ADDED = [
-  'Websites',
-  'Fast, custom websites that turn ad clicks into enquiries, built for phones first, from simple landing pages to scroll journeys like this one.',
-];
-
-test('websites are listed as a service', async () => {
-  const items = await page.$$eval('#make .services li', ls => ls.map(l => [l.querySelector('h3').textContent, l.querySelector('p').textContent]));
-  assert.deepEqual(items[items.length - 1].map(norm), ADDED);
-  assert.equal(items.length, 5);
+test('headings are the approved copy', async () => {
+  const H = {
+    top: 'Meta ads, websites and AI agents for supplement brands.',
+    ads: "Ads built from what's already working.",
+    sites: 'Pages that turn ad clicks into customers.',
+    agents: 'AI agents that handle the busywork.',
+    pilot: 'One product. Two concepts. Five working days.',
+    about: 'A small AI studio for supplement brands.',
+    rules: 'Five rules we work by.',
+    faq: 'Questions, answered.',
+    contact: 'Ready to start with two new ads?',
+  };
+  for (const [id, h] of Object.entries(H)) assert.equal(norm(await page.locator('#' + id + ' :is(h1,h2)').textContent()), h, id);
+  assert.equal(norm(await page.locator('#top .panel p').first().textContent()),
+    "We make the ads that bring people in, the pages that turn them into customers, and the AI agents that handle the busywork after. Everything starts from what's already working in your account.");
+  assert.match(norm(await page.locator('#about .panel p').first().textContent()), /builds Meta ads, websites and AI agents for sports-nutrition and supplement brands/);
+  assert.ok((await page.locator('#pilot').textContent()).includes("Want a website or an agent instead? Say so in your email and we'll scope that."));
+  assert.ok((await page.locator('#sites').textContent()).includes('This site is our own work.'));
+  assert.ok((await page.locator('#agents').textContent()).includes('Every agent is scoped and tested with you before it goes live.'));
 });
 
-test('copy is from the live page', async () => {
-  const oldText = norm(await oldPage.evaluate(() => document.body.textContent)) + ' ' + ADDED.join(' ');
-  const texts = await page.$$eval('main p, main summary, main h3, main li', els =>
-    els.filter(e => !e.querySelector('p,h3,summary')).map(e => e.textContent));
-  assert.ok(texts.length > 25, 'expected the full content, got ' + texts.length + ' blocks');
-  for (const t of texts.map(norm).filter(Boolean)) assert.ok(oldText.includes(t), 'not on the live page: ' + t);
+test('services per chapter', async () => {
+  const h3 = id => page.$$eval('#' + id + ' .services h3', hs => hs.map(h => h.textContent.trim()));
+  assert.deepEqual(await h3('ads'), ['Static ads', 'Animated ads', 'Ad teardowns', 'The next test']);
+  assert.deepEqual(await h3('sites'), ['Landing pages', 'Product pages', 'Full sites']);
+  assert.deepEqual(await h3('agents'), ['Support agent', 'Weekly ad report', 'Review miner', 'Custom workflows']);
+  assert.match(await page.locator('#agents .services').textContent(), /Anything about health goes to a person on your team\./);
 });
 
-test('no prices', async () => {
+test('five rules', async () => {
+  assert.deepEqual(await page.$$eval('#rules .rules h3', hs => hs.map(h => h.textContent.trim())),
+    ['Your photography only.', 'Every claim sourced.', 'Checked before you see it.', 'Agents never give health advice.', 'Scope agreed before you pay.']);
+});
+
+test('nine questions', async () => {
+  const q = await page.$$eval('#faq summary', s => s.map(x => x.textContent.trim()));
+  assert.equal(q.length, 9);
+  for (const s of ['What can an AI agent actually do for us?', 'Will an agent talk to our customers without us checking?', 'Do you build websites on our current platform?'])
+    assert.ok(q.includes(s), s);
+});
+
+test('meta copy', async () => {
+  assert.equal(await page.$eval('meta[name="description"]', e => e.content),
+    'Smiley Digital builds Meta ads, websites and AI agents for sports-nutrition and supplement brands. Start with a two-concept ad pilot, delivered in five working days.');
+  assert.equal(await page.$eval('meta[property="og:description"]', e => e.content), 'Meta ads, websites and AI agents for supplement brands.');
+});
+
+test('no prices, no dashes, no invented proof', async () => {
   const body = await page.evaluate(() => document.body.textContent);
   assert.doesNotMatch(body, /[£$€₹]|\d+\s?k\b/i);
+  assert.doesNotMatch(body, /—/);
+  assert.doesNotMatch(body, /trusted by|our clients|case stud|testimonial/i);
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '404.html'), 'utf8'), /[£$€₹]/);
 });
 
-test('contact link', async () => {
-  const href = await page.$eval('#contact a[href^="mailto:"]', e => e.getAttribute('href'));
-  const oldHref = await oldPage.$eval('a[href^="mailto:"][href*="body="]', e => e.getAttribute('href'));
-  assert.equal(href, oldHref);
+test('contact links', async () => {
+  const hrefs = await page.$$eval('#contact a[href^="mailto:"]', es => es.map(e => e.getAttribute('href')));
+  assert.equal(hrefs[0], PILOT_MAILTO);
+  assert.ok(hrefs.some(h => h.includes('subject=Website%20or%20agent%20enquiry')), 'website/agent mailto');
+  assert.ok((await page.locator('#contact').textContent()).includes('Ask about a website or an agent →'));
   const links = await page.$$eval('a', as => as.map(a => a.getAttribute('href')));
   assert.ok(links.includes('/example/'), 'link to /example/');
   assert.ok(links.includes('/example/halyard/'), 'link to /example/halyard/');

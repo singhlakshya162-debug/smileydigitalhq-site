@@ -24,7 +24,7 @@
     R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
 
     var scene = new T.Scene();
-    var pal = [0x1a6596, 0x16608f, 0x125486, 0x0f4b7c, 0x0c3f6b, 0x0a345a, 0x0d4670].map(function (c) { return new T.Color(c); });
+    var pal = [0x1a6596, 0x17628f, 0x145a8a, 0x125486, 0x0f4b7c, 0x0c3f6b, 0x0b3a63, 0x0a345a, 0x0d4670].map(function (c) { return new T.Color(c); });
     var bg = pal[0].clone(); scene.background = bg; scene.fog = new T.FogExp2(bg, 0.028);
     var cam = new T.PerspectiveCamera(52, 1, 0.1, 400);
     // the mascot is drawn in its own pass after the water, so the line never cuts across it
