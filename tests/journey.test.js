@@ -136,7 +136,7 @@ test('the puffer and the ads stay clear of the text', async () => {
     const { page } = await openPage(null, { width: w, height: h });
     await page.goto(srv.url + '/');
     await ready(page);
-    await checkChapters(page, `${w}x${h}`);
+    await checkChapters(page, `${w}x${h}`, [IDX.top, IDX.ads, IDX.sites, IDX.agents, IDX.pilot]);
   }
 });
 
@@ -146,7 +146,19 @@ test('turning a phone sideways re-lays the scene', async () => {
   await ready(page);
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(800);
-  await checkChapters(page, 'rotated 844x390');
+  await checkChapters(page, 'rotated 844x390', [IDX.top, IDX.ads, IDX.sites, IDX.agents, IDX.pilot]);
+});
+
+test('resizing on the agents chapter re-lays the scene', async () => {
+  const { page } = await openPage(null, { width: 1280, height: 800 });
+  await page.goto(srv.url + '/#agents');
+  await ready(page);
+  await checkChapters(page, '1280x800', [IDX.agents]);
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(800);
+    await checkChapters(page, `resized to ${w}x${h}`, [IDX.agents]);
+  }
 });
 
 test('tablets and narrow windows: the chapter stays clear of the chapter list', async () => {

@@ -109,7 +109,7 @@ html.js:not(.no-gl) #track{height:calc(9 * 120vh)}
   /* keep the top of the screen for the puffer; long chapters scroll inside their panel */
   html.js:not(.no-gl) .chap{right:40px;max-height:calc(72svh - var(--bottom) - env(safe-area-inset-bottom,0px) - 8px)}
   html.js:not(.no-gl) .scrollhint{display:none}
-  html.js:not(.no-gl) #ads{max-height:46svh}
+  html.js:not(.no-gl) :is(#ads,#sites,#agents){max-height:46svh}
 }
 /* tablets and narrow windows: keep the chapter clear of the chapter list */
 @media(min-width:761px) and (max-width:1100px) and (min-aspect-ratio:4/5){html.js:not(.no-gl) .chap{max-width:min(640px,calc(100vw - 2 * var(--gut) - 210px))}}

@@ -45,12 +45,16 @@
     var u = Math.min(0.004 + p * 0.9 + 0.003, 0.995), pt = O.curve.getPointAt(u), tg = O.curve.getTangentAt(u);
     var bob = still ? 0 : Math.sin(t * 1.7) * 0.09;
 
-    // a steady spot in view, right of the text; it steps aside for the ads at chapter 1
+    // a steady spot in view, right of the text; it steps aside for the pictures at chapters 1 to 3
     cam.updateMatrixWorld();
     var small = O.small, short = O.short, me = cam.matrixWorld.elements;
-    var w1 = short ? 0 : Math.max(0, 1 - Math.abs(p * (C - 1) - 1) * 1.6), e1 = smooth(w1);
+    // steps aside for the pictures at chapters 1 to 3 (ads, websites, agents) and eases back by chapter 4
+    var f = p * (C - 1), wP = 0;
+    for (var k = 1; k <= 3; k++) wP = Math.max(wP, 1 - Math.abs(f - k) * 1.6);
+    wP = short ? 0 : Math.max(0, f > 1 && f < 3 ? 1 : wP);
+    var e1 = smooth(wP);
     var d = small ? 7 : 8, hw = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
-    // on phones it swims right off the screen to leave room for the ads
+    // on phones it swims right off the screen to leave room for the pictures
     var ax = small ? 0.3 + e1 * (hw * 1.35 - 0.3) : 1.5 + e1 * 1.0, ay = (small ? 2.5 : 0.8) + e1 * (small ? -2.3 : -2.5) + bob;
     // short landscape screens: between the narrowed text and the chapter list
     if (short) { ax = 0.38 * hw; ay = 0.05 * hw / cam.aspect + bob; }

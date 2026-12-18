@@ -143,7 +143,7 @@
     addProps(2, ['assets/props/site-desktop.webp', 'assets/props/site-phone.webp'],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
     addProps(3, ['assets/props/card-1.webp', 'assets/props/card-2.webp', 'assets/props/card-3.webp', 'assets/props/card-4.webp'],
-      { small: { cols: 1, gx: 0, gy: 0.4, ah: 0.95, ref: 315, gap: 0.1, stag: 0.22 }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.3 } });
+      { small: { cols: 1, gx: 0, gy: 0.46, ah: 1.15, ref: 315, gap: 0.08, stag: 0.28 }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.3 } });
 
     // bloom on capable devices; a second pass draws the mascot on top
     var composer = null;
