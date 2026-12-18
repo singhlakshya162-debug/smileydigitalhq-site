@@ -1,6 +1,6 @@
 // The 3D ocean behind the chapters: a glowing line the camera flies along, rings at each chapter,
-// drifting particles, light rays and the floating example ads at chapter 1.
-// Exposes window.Ocean = { scene, guideScene, cam, curve, small, short, onFrame(fn) }; small and short follow the window size.
+// drifting particles, light rays and the floating pictures at chapters 1 to 3.
+// Exposes window.Ocean = { scene, guideScene, cam, curve, props, small, short, onFrame(fn) }; small and short follow the window size.
 // On any failure (no WebGL, missing three.js, context lost) it adds html.no-gl and the page goes stacked.
 (function () {
   var root = document.documentElement;
@@ -81,30 +81,69 @@
       return out.set(v.x - (small ? 1.6 : 3.0), v.y + (small ? -1.5 : 0.8), v.z + (small ? 6.2 : 6.5));
     };
 
-    // chapter 1: the four example ads float in front of the camera, away from the text
-    var ads = ['example/c1a_feed.jpg', 'example/c2b_feed.jpg', 'example/halyard/v1_feed.jpg', 'example/halyard/v3_feed.jpg'];
-    // placed by screen position from the camera's pose at chapter 1: a 2x2 grid between the text and the
-    // chapter list on wide screens, across the top on phones
-    var L = new T.TextureLoader(), panels = [], plane = new T.PlaneGeometry(0.8, 1);
-    ads.forEach(function (src, k) {
-      var tex = L.load(src); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
-      var pm = new T.Mesh(plane, new T.MeshBasicMaterial({ map: tex, color: 0xdadada, transparent: true, opacity: 0 }));
-      pm.userData = { y: 0, s: k }; pm.visible = false; scene.add(pm); panels.push(pm);
-    });
-    var pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
-    function placeAds() {
-      var l1 = curve.getPointAt(Math.min(0.004 + 0.9 / (C - 1) + 0.028, 1));
-      pose.fov = cam.fov; pose.aspect = innerWidth / innerHeight; pose.updateProjectionMatrix();
-      camAt(1 / (C - 1), pose.position); pose.lookAt(l1.x - (small ? 1.4 : 2.4), l1.y + (small ? 1.3 : 0.7), l1.z); pose.updateMatrixWorld();
-      var pe = pose.matrixWorld.elements, D = small ? 9 : 10, hh = D * Math.tan(pose.fov * Math.PI / 360), hw = hh * pose.aspect;
-      var gx = small ? 0 : 0.42, gy = small ? 0.4 : 0.3, ah = small ? 1.9 : 2.05, aw = ah * 0.8, gap = 0.18;
-      panels.forEach(function (pm, k) {
-        var ax = gx * hw + ((k % 2) - 0.5) * (aw + gap), ay = gy * hh + (0.5 - Math.floor(k / 2)) * (ah + gap) + (k % 2 ? -0.12 : 0.12);
-        pm.scale.set(ah, ah, 1);
-        pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
-        pm.userData.y = pm.position.y;
+    // pictures that float beside the text at their chapter: 01 the example ads, 02 this site on a desktop and a
+    // phone, 03 an example support conversation. Placed by screen position from the camera's pose at their chapter:
+    // between the text and the chapter list on wide screens, across the top on phones.
+    // grid: cols, gx/gy = centre as a fraction of half-width/half-height, ah = picture height,
+    // ref = image height (px) that gets height ah (else every picture is ah tall), jit = up/down offset by column,
+    // stag = left/right offset by row (a conversation). Separate values for phones and wide screens.
+    var L = new T.TextureLoader(), props = [], unit = new T.PlaneGeometry(1, 1), pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
+    var grids = {};
+    function addProps(k, srcs, grid) {
+      grids[k] = grid;
+      srcs.forEach(function (src, j) {
+        var pm = new T.Mesh(unit, new T.MeshBasicMaterial({ color: 0xdadada, transparent: true, opacity: 0 }));
+        pm.userData = { k: k, j: j, y: 0, s: j + k, src: src, ok: false, aspect: 1, px: 1 };
+        pm.visible = false; scene.add(pm); props.push(pm);
       });
     }
+    // textures load when the visitor gets near their chapter; a picture that fails to load never shows
+    function loadNear(f) {
+      props.forEach(function (pm) {
+        var d = pm.userData;
+        if (d.loading || Math.abs(f - d.k) > 1.5) return;
+        d.loading = true;
+        L.load(d.src, function (tex) {
+          tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
+          pm.material.map = tex; pm.material.needsUpdate = true;
+          d.aspect = tex.image.width / tex.image.height; d.px = tex.image.height; d.ok = true;
+          placeProps();
+        }, undefined, function () { d.ok = false; });
+      });
+    }
+    function placeProps() {
+      pose.fov = cam.fov; pose.aspect = innerWidth / innerHeight; pose.updateProjectionMatrix();
+      Object.keys(grids).forEach(function (key) {
+        var k = +key, g = grids[k][small ? 'small' : 'wide'], u = k / (C - 1), gap = g.gap || 0.18;
+        var lk = curve.getPointAt(Math.min(0.004 + u * 0.9 + 0.028, 1));
+        camAt(u, pose.position); pose.lookAt(lk.x - (small ? 1.4 : 2.4), lk.y + (small ? 1.3 : 0.7), lk.z); pose.updateMatrixWorld();
+        var pe = pose.matrixWorld.elements, D = small ? 9 : 10, hh = D * Math.tan(pose.fov * Math.PI / 360), hw = hh * pose.aspect;
+        var mine = props.filter(function (m) { return m.userData.k === k; });
+        var rows = Math.ceil(mine.length / g.cols), colW = [], rowH = [];
+        var size = mine.map(function (m, j) {
+          var d = m.userData, h = g.ref ? g.ah * d.px / g.ref : g.ah, w = h * d.aspect, c = j % g.cols, r = Math.floor(j / g.cols);
+          colW[c] = Math.max(colW[c] || 0, w); rowH[r] = Math.max(rowH[r] || 0, h);
+          return { w: w, h: h, c: c, r: r };
+        });
+        var totW = colW.reduce(function (a, b) { return a + b + gap; }, -gap), totH = rowH.reduce(function (a, b) { return a + b + gap; }, -gap);
+        mine.forEach(function (pm, j) {
+          var z = size[j], x0 = -totW / 2, y0 = totH / 2;
+          for (var c = 0; c < z.c; c++) x0 += colW[c] + gap;
+          for (var r = 0; r < z.r; r++) y0 -= rowH[r] + gap;
+          var ax = g.gx * hw + x0 + colW[z.c] / 2 + (g.stag ? (z.r % 2 ? g.stag : -g.stag) : 0);
+          var ay = g.gy * hh + y0 - rowH[z.r] / 2 + (g.jit ? (z.c % 2 ? -g.jit : g.jit) : 0);
+          pm.scale.set(z.w, z.h, 1);
+          pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
+          pm.userData.y = pm.position.y;
+        });
+      });
+    }
+    addProps(1, ['example/c1a_feed.jpg', 'example/c2b_feed.jpg', 'example/halyard/v1_feed.jpg', 'example/halyard/v3_feed.jpg'],
+      { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.3, ah: 2.05, jit: 0.12 } });
+    addProps(2, ['assets/props/site-desktop.webp', 'assets/props/site-phone.webp'],
+      { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
+    addProps(3, ['assets/props/card-1.webp', 'assets/props/card-2.webp', 'assets/props/card-3.webp', 'assets/props/card-4.webp'],
+      { small: { cols: 1, gx: 0, gy: 0.4, ah: 0.95, ref: 315, gap: 0.1, stag: 0.22 }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.3 } });
 
     // bloom on capable devices; a second pass draws the mascot on top
     var composer = null;
@@ -118,7 +157,7 @@
       var w = innerWidth, h = innerHeight; mode();
       R.setSize(w, h, false); cam.fov = small ? 62 : 52; cam.aspect = w / h; cam.updateProjectionMatrix();
       if (composer) composer.setSize(w, h);
-      placeAds();
+      placeProps();
     }
     addEventListener('resize', size); size();
 
@@ -151,10 +190,11 @@
         m.material.color.set(near < 0.5 ? 0xf6c945 : 0xffffff);
         if (!still) m.rotation.z = t * 0.15 * (m.userData.k % 2 ? 1 : -1);
       });
-      var near1 = short ? 0 : Math.max(0, 1 - Math.abs(f - 1) * 1.6);
-      panels.forEach(function (m) {
-        m.material.opacity = near1; m.visible = near1 > 0.01;
-        if (!still) m.position.y = m.userData.y + Math.sin(t * 0.6 + m.userData.s) * 0.12;
+      loadNear(f);
+      props.forEach(function (m) {
+        var d = m.userData, nearK = short ? 0 : Math.max(0, 1 - Math.abs(f - d.k) * 1.6);
+        m.material.opacity = nearK; m.visible = d.ok && nearK > 0.01;
+        m.position.y = still ? d.y : d.y + Math.sin(t * 0.6 + d.s) * 0.12;
         m.lookAt(cam.position);
       });
       if (!still) { dust.rotation.y = Math.sin(t * 0.05) * 0.03; dust.position.y = Math.sin(t * 0.2) * 0.3; }
@@ -164,7 +204,7 @@
       else { R.autoClear = false; R.clear(); R.render(scene, cam); R.clearDepth(); R.render(guideScene, cam); }
     }
 
-    window.Ocean = { scene: scene, guideScene: guideScene, cam: cam, curve: curve, onFrame: function (fn) { frameFns.push(fn); },
+    window.Ocean = { scene: scene, guideScene: guideScene, cam: cam, curve: curve, props: props, onFrame: function (fn) { frameFns.push(fn); },
       get small() { return small; }, get short() { return short; } };
     root.dataset.gl = 'on';
     frame();

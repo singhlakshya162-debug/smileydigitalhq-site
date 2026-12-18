@@ -61,3 +61,63 @@ test('flat versions hide in the full 3D layout and show on short screens', async
     assert.ok(await page.locator('#agents .flat-label').isVisible(), `${w}x${h} label`);
   }
 });
+
+// go to a chapter and wait for the camera to finish easing there
+async function arrive(page, i) {
+  await page.evaluate(i => SD.goTo(i), i);
+  await settle(page, i);
+  await page.evaluate(() => { if (!window.__eased) { window.__eased = 1; Ocean.onFrame((t, p, tg) => { window.__gap = Math.abs(tg - p); window.__frame = (window.__frame || 0) + 1; }); } });
+  await page.waitForFunction(i => Math.abs(SD.progress() - i / (SD.count - 1)) < 0.001, i, { timeout: 15000 });
+  await page.waitForFunction(() => window.__gap !== undefined && window.__gap < 0.0005, null, { timeout: 30000 });
+  const f = await page.evaluate(() => window.__frame);
+  await page.waitForFunction(f => window.__frame > f + 1, f, { timeout: 10000 });
+}
+const shown = page => page.evaluate(() => Ocean.props.filter(m => m.visible && m.material.opacity > 0.05)
+  .map(m => ({ k: m.userData.k, x: m.position.x, y: m.position.y, z: m.position.z })));
+const ready = page => page.waitForFunction(() => document.documentElement.dataset.gl === 'on' && window.Ocean, null, { timeout: 10000 });
+
+test('each prop chapter shows only its own props', async () => {
+  const { page, errors } = await openPage(null);
+  await page.goto(srv.url + '/');
+  await ready(page);
+  for (const i of [IDX.top, IDX.ads, IDX.sites, IDX.agents, IDX.pilot]) {
+    await arrive(page, i);
+    // textures load lazily; give them a moment before judging
+    await page.waitForTimeout(600);
+    const s = await shown(page);
+    if ([IDX.ads, IDX.sites, IDX.agents].includes(i)) {
+      assert.ok(s.length > 0, `chapter ${i}: no props shown`);
+      for (const m of s) assert.equal(m.k, i, `chapter ${i} shows a prop of chapter ${m.k}`);
+    } else assert.equal(s.length, 0, `chapter ${i} shows props`);
+  }
+  assert.equal(await page.evaluate(() => Ocean.props.filter(m => m.userData.k === 2).length), 2);
+  assert.equal(await page.evaluate(() => Ocean.props.filter(m => m.userData.k === 3).length), 4);
+  assert.deepEqual(errors.filter(e => e.startsWith('pageerror')), []);
+});
+
+test('props hold still with reduced motion', async () => {
+  const { page } = await openPage(null, { reducedMotion: 'reduce' });
+  await page.goto(srv.url + '/#agents');
+  await ready(page);
+  await arrive(page, IDX.agents);
+  await page.waitForTimeout(600);
+  const a = await shown(page);
+  await page.waitForTimeout(500);
+  const b = await shown(page);
+  assert.ok(a.length > 0, 'no props shown');
+  assert.deepEqual(b, a);
+});
+
+test('a missing prop image breaks nothing', async () => {
+  const { page, errors } = await openPage(null);
+  await page.route('**/assets/props/**', r => r.fulfill({ status: 404, body: 'nope' }));
+  await page.goto(srv.url + '/');
+  await ready(page);
+  for (const i of [IDX.sites, IDX.agents]) {
+    await arrive(page, i);
+    await page.waitForTimeout(800);
+    assert.deepEqual(await shown(page), [], `chapter ${i} shows a plane without its picture`);
+    assert.ok(await page.locator(`section.chap:nth-of-type(${i + 1}) h2`).isVisible());
+  }
+  assert.deepEqual(errors.filter(e => e.startsWith('pageerror')), []);
+});

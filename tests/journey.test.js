@@ -99,8 +99,7 @@ async function layout(page) {
       return { x0, y0, x1, y1 };
     };
     const puffer = Ocean.guideScene.children.find(o => o.type === 'Group');
-    const ads = Ocean.scene.children.filter(o => o.isMesh && o.visible && o.material.map && o.material.opacity > 0.05 &&
-      /example/.test((o.material.map.image || {}).src || ''));
+    const ads = Ocean.props.filter(o => o.visible && o.material.opacity > 0.05);
     const el = s => { const r = document.querySelector(s); if (!r || !r.offsetParent && getComputedStyle(r).position !== 'fixed') return null; const b = r.getBoundingClientRect(); return b.width ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
     const chap = document.querySelector('section.chap.on');
     const text = [...chap.querySelectorAll('h1,h2,.panel > *')].filter(n => n.offsetParent).map(n => { const b = n.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: chap.id }; });
