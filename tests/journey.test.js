@@ -110,7 +110,9 @@ async function layout(page) {
       return { x0: b.left, y0, x1: b.right, y1, id: chap.id + ' ' + (n.className || n.tagName) };
     }).filter(t => t.y1 > t.y0);
     const bar = [...document.querySelector('header.bar').children].filter(c => c.offsetParent).map(c => { const b = c.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; }).filter(b => b.x1 > b.x0);
-    return { puffer: puffer ? rect(puffer) : null, ads: ads.map(rect), text, bar, nav: getComputedStyle(document.querySelector('.chap-nav ol')).display !== 'none' ? el('.chap-nav ol') : null, w: innerWidth, h: innerHeight };
+    const rl = document.querySelector('.chap-nav .rail'), rr = rl && rl.getBoundingClientRect();
+    const rail = rr && rr.width && getComputedStyle(document.querySelector('.chap-nav')).display !== 'none' ? { x0: rr.left, y0: rr.top, x1: rr.right, y1: rr.bottom } : null;
+    return { puffer: puffer ? rect(puffer) : null, ads: ads.map(rect), text, bar, rail, nav: getComputedStyle(document.querySelector('.chap-nav ol')).display !== 'none' ? el('.chap-nav ol') : null, w: innerWidth, h: innerHeight };
   });
 }
 const hit = (a, b, m = 2) => a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m;
@@ -121,6 +123,7 @@ function assertClear(L, label) {
     if (!onScreen(b) || b.x0 > L.w || b.y0 > L.h) continue;
     for (const t of L.text) assert.ok(!hit(b, t), `${label}: ${name} covers text in #${t.id} (${JSON.stringify(b)} vs ${JSON.stringify(t)})`);
     if (L.nav) assert.ok(!hit(b, L.nav), `${label}: ${name} covers the chapter list`);
+    if (L.rail) assert.ok(!hit(b, L.rail), `${label}: ${name} covers the chapter progress line (${JSON.stringify(b)} vs ${JSON.stringify(L.rail)})`);
     for (const h of L.bar) assert.ok(!hit(b, h), `${label}: ${name} runs under the header (${JSON.stringify(b)} vs ${JSON.stringify(h)})`);
   }
 }
