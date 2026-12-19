@@ -55,8 +55,21 @@
     var e1 = smooth(wP);
     var d = small ? 7 : 8, hw = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
     // on phones it swims right off the screen to leave room for the pictures
-    var ax = small ? 0.3 + e1 * (hw * 1.35 - 0.3) : 1.5 + e1 * 1.0, ay = (small ? 2.5 : 0.8) + e1 * (small ? -2.3 : -2.5) + bob;
-    var fitS = 1;
+    var ax0 = 0.3, ay0 = 2.5, fitS = 1;
+    // phones: rest in the free space above the chapter's text, below the header; when that strip is too thin
+    // (a phone on its side with a long chapter) use the strip beside the text, or shrink to fit
+    if (small) {
+      var H = innerHeight, W = innerWidth, hh = d * Math.tan(cam.fov * Math.PI / 360), ppu = H / 2 / hh, Rp = 1.25 * ppu; // half its width side-on, at phone size
+      var ci = Math.min(C - 1, Math.max(0, Math.round(f))), sec = document.querySelectorAll('section.chap')[ci];
+      var top = O.barBottom() + 6, kt = O.kickTop(ci), sr = sec ? sec.getBoundingClientRect().right : W;
+      var bot = (kt === null ? H * 0.3 : kt) - 6, rA = Math.min((bot - top) / 2, W / 2), rB = Math.min((W - 6 - sr - 6) / 2, (H - 6 - top) / 2);
+      var cx = W / 2 + ax0 * ppu, cy = H / 2 - ay0 * ppu;
+      if (rA >= Rp) cy = Math.min(Math.max(cy, top + Rp), bot - Rp);
+      else if (rB > rA) { fitS = Math.min(1, Math.max(0.5, rB / Rp)); cx = (sr + 6 + W - 6) / 2; cy = top + Rp * fitS; }
+      else { fitS = Math.max(0.5, rA / Rp); cy = (top + bot) / 2; }
+      ax0 = (cx - W / 2) / ppu; ay0 = (H / 2 - cy) / ppu;
+    }
+    var ax = small ? ax0 + e1 * (hw * 1.35 - ax0) : 1.5 + e1 * 1.0, ay = small ? ay0 + e1 * (0.2 - ay0) + bob : 0.8 - e1 * 2.5 + bob;
     // wide screens: stay between the text and the chapter list (tablets in landscape have little room there)
     if (!small && !short) {
       var nv = document.querySelector('.chap-nav ol'), nr = nv && nv.getBoundingClientRect(), ch = document.querySelector('section.chap');

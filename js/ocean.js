@@ -1,6 +1,6 @@
 // The 3D ocean behind the chapters: a glowing line the camera flies along, rings at each chapter,
 // drifting particles, light rays and the floating pictures at chapters 1 to 3.
-// Exposes window.Ocean = { scene, guideScene, cam, curve, props, small, short, onFrame(fn) }; small and short follow the window size.
+// Exposes window.Ocean = { scene, guideScene, cam, curve, props, small, short, onFrame(fn), barBottom(), kickTop(k) }; small and short follow the window size.
 // On any failure (no WebGL, missing three.js, context lost) it adds html.no-gl and the page goes stacked.
 (function () {
   var root = document.documentElement;
@@ -89,29 +89,48 @@
     // al = 'l'/'r' per picture: align it left or right in its column and push it out by stag (a conversation).
     // Separate values for phones and wide screens. On wide screens the group shrinks, if it must, to fit between
     // the text and the chapter list (tablets in landscape).
-    var L = new T.TextureLoader(), props = [], unit = new T.PlaneGeometry(1, 1), pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
+    var IL = new T.ImageLoader(), props = [], unit = new T.PlaneGeometry(1, 1), pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
     var grids = {};
     function addProps(k, srcs, grid) {
       grids[k] = grid;
-      srcs.forEach(function (src, j) {
+      // each source is [file, width, height]: the size is known up front, so pictures never shift as others load
+      srcs.forEach(function (s, j) {
         var pm = new T.Mesh(unit, new T.MeshBasicMaterial({ color: 0xdadada, transparent: true, opacity: 0 }));
-        pm.userData = { k: k, j: j, y: 0, s: j + k, src: src, ok: false, aspect: 1, px: 1 };
+        pm.userData = { k: k, j: j, y: 0, s: j + k, src: s[0], ok: false, aspect: s[1] / s[2], px: s[2] };
         pm.visible = false; scene.add(pm); props.push(pm);
       });
     }
-    // textures load when the visitor gets near their chapter; a picture that fails to load never shows
+    // textures load when the visitor gets near their chapter; a picture that fails to load never shows.
+    // A picture that also sits in the page's flat version reuses that <img>, so the file is fetched once.
     function loadNear(f) {
       props.forEach(function (pm) {
         var d = pm.userData;
         if (d.loading || Math.abs(f - d.k) > 1.5) return;
         d.loading = true;
-        L.load(d.src, function (tex) {
-          tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
-          pm.material.map = tex; pm.material.needsUpdate = true;
-          d.aspect = tex.image.width / tex.image.height; d.px = tex.image.height; d.ok = true;
-          placeProps();
-        }, undefined, function () { d.ok = false; });
+        var use = function (img) {
+          var tex = new T.Texture(img); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.needsUpdate = true;
+          pm.material.map = tex; pm.material.needsUpdate = true; d.ok = true;
+        };
+        var fail = function () { d.ok = false; d.fail = true; placeProps(); };
+        var el = document.querySelector('.flat img[src="' + d.src + '"]');
+        if (!el) { IL.load(d.src, use, undefined, fail); return; }
+        if (el.complete) { if (el.naturalWidth) use(el); else fail(); return; }
+        el.addEventListener('load', function () { use(el); }, { once: true });
+        el.addEventListener('error', fail, { once: true });
+        el.loading = 'eager';
       });
+    }
+    // screen y (px) of the header's lowest item, and of chapter k's kicker as it sits when shown (without its fade-in offset)
+    function barBottom() {
+      var b = 0, bar = document.querySelector('header.bar');
+      if (bar) for (var i = 0; i < bar.children.length; i++) b = Math.max(b, bar.children[i].getBoundingClientRect().bottom);
+      return b;
+    }
+    function kickTop(k) {
+      var s = document.querySelectorAll('section.chap')[k], kk = s && s.querySelector('.kick');
+      if (!kk) return null;
+      var tf = getComputedStyle(s).transform, dy = tf && tf !== 'none' ? new DOMMatrixReadOnly(tf).m42 : 0;
+      return kk.getBoundingClientRect().top - dy;
     }
     function placeProps() {
       pose.fov = cam.fov; pose.aspect = innerWidth / innerHeight; pose.updateProjectionMatrix();
@@ -120,7 +139,8 @@
         var lk = curve.getPointAt(Math.min(0.004 + u * 0.9 + 0.028, 1));
         camAt(u, pose.position); pose.lookAt(lk.x - (small ? 1.4 : 2.4), lk.y + (small ? 1.3 : 0.7), lk.z); pose.updateMatrixWorld();
         var pe = pose.matrixWorld.elements, D = small ? 9 : 10, hh = D * Math.tan(pose.fov * Math.PI / 360), hw = hh * pose.aspect;
-        var mine = props.filter(function (m) { return m.userData.k === k; });
+        var mine = props.filter(function (m) { return m.userData.k === k && !m.userData.fail; });
+        if (!mine.length) return;
         var rows = Math.ceil(mine.length / g.cols), colW = [], rowH = [];
         var size = mine.map(function (m, j) {
           var d = m.userData, h = g.ref ? g.ah * d.px / g.ref : g.ah, w = h * d.aspect, c = j % g.cols, r = Math.floor(j / g.cols);
@@ -137,25 +157,32 @@
           if (room > 0 && spread > room) fit = room / spread;
           cx = Math.min(Math.max(cx, l0 * hw + spread * fit / 2), r0 * hw - spread * fit / 2);
         }
+        // keep the group below the header and, on phones, above its chapter's kicker (the text sits under the pictures)
+        var yc = g.gy * hh, pad = (g.jit || 0) + 0.15, top = 1 - 2 * (barBottom() + 10) / innerHeight, bot = -1 + 20 / innerHeight;
+        if (small) { var kt = kickTop(k); if (kt !== null) bot = 1 - 2 * (kt - 10) / innerHeight; }
+        var band = (top - bot) * hh, need = totH + 2 * pad;
+        if (band > 0 && need * fit > band) fit = band / need;
+        yc = Math.min(Math.max(yc, bot * hh + need * fit / 2), top * hh - need * fit / 2);
         mine.forEach(function (pm, j) {
           var z = size[j], x0 = -totW / 2, y0 = totH / 2, al = g.al && g.al[j];
           for (var c = 0; c < z.c; c++) x0 += colW[c] + gap;
           for (var r = 0; r < z.r; r++) y0 -= rowH[r] + gap;
           var lx = x0 + (al === 'l' ? z.w / 2 - (g.stag || 0) : al === 'r' ? colW[z.c] - z.w / 2 + (g.stag || 0) : colW[z.c] / 2);
           var ax = cx + lx * fit;
-          var ay = g.gy * hh + (y0 - rowH[z.r] / 2 + (g.jit ? (z.c % 2 ? -g.jit : g.jit) : 0)) * fit;
+          var ay = yc + (y0 - rowH[z.r] / 2 + (g.jit ? (z.c % 2 ? -g.jit : g.jit) : 0)) * fit;
           pm.scale.set(z.w * fit, z.h * fit, 1);
           pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
           pm.userData.y = pm.position.y;
         });
       });
     }
-    addProps(1, ['example/c1a_feed.jpg', 'example/c2b_feed.jpg', 'example/halyard/v1_feed.jpg', 'example/halyard/v3_feed.jpg'],
+    addProps(1, [['example/c1a_feed.jpg', 1080, 1350], ['example/c2b_feed.jpg', 1080, 1350], ['example/halyard/v1_feed.jpg', 1080, 1350], ['example/halyard/v3_feed.jpg', 1080, 1350]],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.3, ah: 2.05, jit: 0.12 } });
-    addProps(2, ['assets/props/site-desktop.webp', 'assets/props/site-phone.webp'],
+    addProps(2, [['assets/props/site-desktop.webp', 1000, 660], ['assets/props/site-phone.webp', 420, 872]],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
     var talk = ['l', 'l', 'r', 'l', 'r'];
-    addProps(3, ['assets/props/label.webp', 'assets/props/card-1.webp', 'assets/props/card-2.webp', 'assets/props/card-3.webp', 'assets/props/card-4.webp'],
+    addProps(3, [['assets/props/label.webp', 711, 161], ['assets/props/card-1.webp', 714, 209], ['assets/props/card-2.webp', 774, 315],
+      ['assets/props/card-3.webp', 714, 209], ['assets/props/card-4.webp', 774, 264]],
       { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.15, al: talk } });
 
     // bloom on capable devices; a second pass draws the mascot on top
@@ -173,6 +200,7 @@
       placeProps();
     }
     addEventListener('resize', size); size();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeProps); // the kicker moves once web fonts arrive
 
     var p = SD.progress(), px = 0, py = 0, tpx = 0, tpy = 0, vis = !document.hidden, frameFns = [];
     addEventListener('pointermove', function (e) { if (!SD.reduced) { tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5; } }, { passive: true });
@@ -218,7 +246,7 @@
     }
 
     window.Ocean = { scene: scene, guideScene: guideScene, cam: cam, curve: curve, props: props, onFrame: function (fn) { frameFns.push(fn); },
-      get small() { return small; }, get short() { return short; } };
+      barBottom: barBottom, kickTop: kickTop, get small() { return small; }, get short() { return short; } };
     root.dataset.gl = 'on';
     frame();
   }

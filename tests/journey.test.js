@@ -102,8 +102,15 @@ async function layout(page) {
     const ads = Ocean.props.filter(o => o.visible && o.material.opacity > 0.05);
     const el = s => { const r = document.querySelector(s); if (!r || !r.offsetParent && getComputedStyle(r).position !== 'fixed') return null; const b = r.getBoundingClientRect(); return b.width ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
     const chap = document.querySelector('section.chap.on');
-    const text = [...chap.querySelectorAll('h1,h2,.panel > *')].filter(n => n.offsetParent).map(n => { const b = n.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: chap.id }; });
-    return { puffer: puffer ? rect(puffer) : null, ads: ads.map(rect), text, nav: getComputedStyle(document.querySelector('.chap-nav ol')).display !== 'none' ? el('.chap-nav ol') : null, w: innerWidth, h: innerHeight };
+    // text a visitor can see: the kicker, the heading and the panel's lines, cut to the panel's scroll window
+    const pan = chap.querySelector('.panel').getBoundingClientRect();
+    const text = [...chap.querySelectorAll('.kick,h1,h2,.panel > *')].filter(n => n.offsetParent).map(n => {
+      const b = n.getBoundingClientRect(), inP = n.parentElement.classList.contains('panel');
+      const y0 = inP ? Math.max(b.top, pan.top) : b.top, y1 = inP ? Math.min(b.bottom, pan.bottom) : b.bottom;
+      return { x0: b.left, y0, x1: b.right, y1, id: chap.id + ' ' + (n.className || n.tagName) };
+    }).filter(t => t.y1 > t.y0);
+    const bar = [...document.querySelector('header.bar').children].filter(c => c.offsetParent).map(c => { const b = c.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; }).filter(b => b.x1 > b.x0);
+    return { puffer: puffer ? rect(puffer) : null, ads: ads.map(rect), text, bar, nav: getComputedStyle(document.querySelector('.chap-nav ol')).display !== 'none' ? el('.chap-nav ol') : null, w: innerWidth, h: innerHeight };
   });
 }
 const hit = (a, b, m = 2) => a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.y0 < b.y1 - m && a.y1 > b.y0 + m;
@@ -114,6 +121,7 @@ function assertClear(L, label) {
     if (!onScreen(b) || b.x0 > L.w || b.y0 > L.h) continue;
     for (const t of L.text) assert.ok(!hit(b, t), `${label}: ${name} covers text in #${t.id} (${JSON.stringify(b)} vs ${JSON.stringify(t)})`);
     if (L.nav) assert.ok(!hit(b, L.nav), `${label}: ${name} covers the chapter list`);
+    for (const h of L.bar) assert.ok(!hit(b, h), `${label}: ${name} runs under the header (${JSON.stringify(b)} vs ${JSON.stringify(h)})`);
   }
 }
 async function checkChapters(page, label, list = [0, 1]) {
@@ -137,6 +145,15 @@ test('the puffer and the ads stay clear of the text', async () => {
     await page.goto(srv.url + '/');
     await ready(page);
     await checkChapters(page, `${w}x${h}`, [IDX.top, IDX.ads, IDX.sites, IDX.agents, IDX.pilot]);
+  }
+});
+
+test('small phones: the puffer and the pictures stay clear of the text and the header', async () => {
+  for (const [w, h] of [[360, 640], [740, 360]]) {
+    const { page } = await openPage(null, { width: w, height: h });
+    await page.goto(srv.url + '/');
+    await ready(page);
+    await checkChapters(page, `${w}x${h}`, [IDX.ads, IDX.sites, IDX.agents, IDX.rules]);
   }
 });
 

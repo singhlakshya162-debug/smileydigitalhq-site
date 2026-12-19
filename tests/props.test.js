@@ -122,6 +122,40 @@ test('a missing prop image breaks nothing', async () => {
   assert.deepEqual(errors.filter(e => e.startsWith('pageerror')), []);
 });
 
+// each picture's place is known before it loads, so the ones already showing never shift
+test('cards hold their place while the pictures load', async () => {
+  const { page } = await openPage(null, { reducedMotion: 'reduce' });
+  let release;
+  const late = new Promise(r => { release = r; });
+  await page.route('**/assets/props/card-4.webp', async r => { await late; await r.continue(); });
+  await page.goto(srv.url + '/#agents', { waitUntil: 'domcontentloaded' });
+  await ready(page);
+  await arrive(page, IDX.agents);
+  const snap = () => page.evaluate(() => Ocean.props.filter(o => o.userData.k === 3)
+    .map(o => ({ src: o.userData.src, ok: o.userData.ok, p: o.position.toArray().map(n => +n.toFixed(4)), s: o.scale.toArray().map(n => +n.toFixed(4)) })));
+  await page.waitForFunction(() => Ocean.props.filter(o => o.userData.k === 3 && o.userData.ok).length === 4, null, { timeout: 15000 });
+  const before = await snap();
+  release();
+  await page.waitForFunction(() => Ocean.props.filter(o => o.userData.k === 3).every(o => o.userData.ok), null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+  const after = await snap();
+  for (const b of before.filter(x => x.ok)) {
+    const a = after.find(x => x.src === b.src);
+    assert.deepEqual({ p: a.p, s: a.s }, { p: b.p, s: b.s }, `${b.src} moved when the last card loaded`);
+  }
+});
+
+test('a picture that fails to load is asked for once', async () => {
+  const { page } = await openPage(null);
+  let n = 0;
+  await page.route('**/assets/props/card-1.webp', r => { n++; return r.abort(); });
+  await page.goto(srv.url + '/');
+  await ready(page);
+  await arrive(page, IDX.agents);
+  await page.waitForTimeout(1500);
+  assert.equal(n, 1, `card-1.webp was requested ${n} times`);
+});
+
 // the 3D cards must say they are an example, in letters a visitor can read
 test('the example label reads in 3D', async () => {
   for (const [w, h] of [[1280, 800], [1180, 820], [390, 844], [360, 640]]) {
