@@ -15,7 +15,8 @@
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0; background: var(--surface); color: var(--text);
   font: 400 1.0625rem/1.55 var(--body); font-variant-numeric: lining-nums;
@@ -25,7 +26,9 @@ img { display: block; max-width: 100%; height: auto; }
 ::selection { background: var(--primary); color: var(--on-primary); }
 a { color: var(--primary); text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
 a:hover { text-decoration-color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+/* ink ring on haar (amber is only 2.3:1 there); haar ring on the slate offer band */
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 2px; }
+#offer :focus-visible { outline-color: var(--on-primary); }
 h1, h2, h3 { font-family: var(--display); font-variation-settings: "opsz" 96, "wdth" 88; margin: 0; text-wrap: balance; }
 h2 { font-weight: 800; font-size: clamp(2.2rem, 4.4vw, 3rem); line-height: 1; letter-spacing: -.02em; }
 h3 { font-weight: 700; font-size: 1.25rem; line-height: 1.2; font-variation-settings: "opsz" 24, "wdth" 92; }

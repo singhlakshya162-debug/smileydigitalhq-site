@@ -4,7 +4,7 @@
   var COPY = {
     c1: { h1: 'Hot water. Three minutes.', lede: 'Peel, pour to the line, stir. Three minutes later it\u2019s porridge, with 20g protein in every pot.',
       img: 'img/pot-syrup-front.webp', alt: 'A SKERRY Golden Syrup porridge pot, rendered in code' },
-    c2: { h1: 'Read the back first.', lede: 'Six ingredients, all on the back of the pot: oats, oat bran, two plant proteins, sea salt and the flavour.',
+    c2: { h1: 'Read the back first.', lede: 'Six ingredients, all on the back of the Original pot: oats, oat bran, two plant proteins, sea salt and natural flavouring.',
       img: 'img/pot-original-back.webp', alt: 'The back label of a SKERRY Original pot, rendered in code' },
     c3: { h1: 'Four flavours. One taster box.', lede: 'Original, Golden Syrup, Cinnamon Apple and Dark Chocolate. The taster box has one pot of each.' },
   };

@@ -44,7 +44,9 @@
 .chip.new { border-color: var(--s-amber); border-style: dashed; }
 .chip[aria-disabled="true"] { opacity: .45; cursor: progress; }
 .chip[aria-disabled="true"]:hover { background: var(--s-haar); color: var(--s-slate); }
-.chat :focus-visible { outline: 3px solid var(--s-amber); outline-offset: 2px; }
+.chat :focus-visible { outline: 3px solid var(--s-slate); outline-offset: 2px; }
+.to-card-p { display: none; }
+.to-card { color: var(--s-slate); font-weight: 600; }
 .note { padding: 12px 20px 16px; font-size: .875rem; color: var(--s-muted); background: var(--s-haar2); }
 html:not(.js) .chips, html:not(.js) #log { display: none; }
 .sample { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
@@ -73,7 +75,9 @@ html:not(.js) .chips, html:not(.js) #log { display: none; }
 }
 @media (max-width: 860px) {
   .agent-grid { grid-template-columns: 1fr; }
-  #log { max-height: none; min-height: 220px; }
+  /* a capped log keeps the chips and the latest reply on screen together */
+  #log { max-height: min(42svh, 360px); min-height: 150px; }
+  .to-card-p { display: block; }
   .intro { margin: 16px 0 22px; }
 }
 @media (max-width: 420px) {

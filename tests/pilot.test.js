@@ -204,6 +204,52 @@ test('agent: made-up label', async () => {
   assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 1);
 });
 
+test('agent: on a phone the handoff reply leads to the owner card', async () => {
+  const { page } = await openPage(null, { width: 360, height: 640 });
+  await page.goto(AGENT());
+  await page.locator('button.chip[data-q="pregnant"]').click();
+  const link = page.locator('#log a.to-card');
+  await link.waitFor();
+  await link.click();
+  await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'handoff');
+  const box = await page.locator('#handoff').boundingBox();
+  assert.ok(box.y >= -2 && box.y < 640, `card on screen: ${JSON.stringify(box)}`);
+});
+
+test('shop: facts are sourced and consistent', async () => {
+  const { page } = await openPage(null);
+  await page.goto(`${srv.url}/example/skerry/shop/`);
+  const body = await text(page, 'body');
+  assert.doesNotMatch(body, /letterbox/i, 'unsourced letterbox claim');
+  assert.doesNotMatch(await text(page, '#how'), /lid back on/i, 'foil comes off in one piece, so no lid to put back');
+  await page.goto(`${srv.url}/example/skerry/shop/?from=c2`);
+  assert.match(await text(page, '#hero .lede'), /Original/, 'c2 lede names the pot whose label it quotes');
+});
+
+test('shop and agent: reduced motion and visible focus', async () => {
+  const { page } = await openPage(null, { reducedMotion: 'reduce' });
+  await page.goto(`${srv.url}/example/skerry/shop/`);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  const lum = hex => { const c = hex.match(/\d+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+  await page.locator('#hero .btn').first().focus();
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
+  const shopRing = await page.evaluate(() => getComputedStyle(document.activeElement).outlineColor);
+  assert.ok(ratio(shopRing, 'rgb(238, 242, 239)') >= 3, `shop focus ring ${shopRing}`);
+  await page.locator('#offer .buy').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
+  const dlgRing = await page.evaluate(() => document.activeElement.closest('dialog') ? getComputedStyle(document.activeElement).outlineColor : 'none');
+  assert.ok(dlgRing !== 'none' && ratio(dlgRing, 'rgb(238, 242, 239)') >= 3, `dialog focus ring ${dlgRing}`);
+  await page.keyboard.press('Escape');
+  await page.goto(AGENT());
+  await page.locator('button.chip').first().focus();
+  await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
+  const chatRing = await page.evaluate(() => getComputedStyle(document.activeElement).outlineColor);
+  assert.ok(ratio(chatRing, 'rgb(220, 228, 224)') >= 3, `chat focus ring ${chatRing}`);
+});
+
 // ---------- overview ----------
 const OV = () => `${srv.url}/example/skerry/`;
 
@@ -349,10 +395,19 @@ test('pilot: small phones', async () => {
       const phones = await page.$$eval('.phone', ps => ps.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
       for (const [l, rt] of phones) assert.ok(l >= 0 && rt <= w, `${p} at ${w}x${h}: phone ${l}-${rt}`);
       if (p.endsWith('/agent/')) {
-        await page.locator('#log').scrollIntoViewIfNeeded();
-        await page.locator('.chips').scrollIntoViewIfNeeded();
-        const box = await page.locator('.chips').boundingBox();
-        assert.ok(box && box.y >= 0 && box.y < h, `agent chips on screen at ${w}x${h}: ${JSON.stringify(box)}`);
+        await page.locator('#log').evaluate(e => e.scrollIntoView({ block: 'start' }));
+        const first = await page.locator('.chips').boundingBox();
+        assert.ok(first.y >= 0 && first.y + Math.min(first.height, 100) <= h, `agent chips start on screen at ${w}x${h}: ${JSON.stringify(first)}`);
+        for (const q of ['allergens', 'pause', 'order']) {
+          const n = await page.locator('#log .msg.bot').count();
+          await page.locator(`button.chip[data-q="${q}"]`).click();
+          await page.waitForFunction(n => document.querySelectorAll('#log .msg.bot:not(.typing)').length > n, n);
+          await page.waitForTimeout(500);
+          const box = await page.locator('.chips').boundingBox();
+          assert.ok(box.y >= 0 && box.y + Math.min(box.height, 100) <= h, `agent chips on screen after ${q} at ${w}x${h}: ${JSON.stringify(box)}`);
+          const last = await page.locator('#log .msg.bot').last().boundingBox();
+          assert.ok(last.y + last.height > 0 && last.y < h, `latest reply visible after ${q} at ${w}x${h}: ${JSON.stringify(last)}`);
+        }
       }
     }
   }

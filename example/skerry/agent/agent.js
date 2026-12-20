@@ -33,7 +33,8 @@
   function answer(q, label) {
     var r = R[q], fresh = [];
     if (r.handoff) {
-      add(el('div', 'msg bot', HANDOFF.map(para).join('')));
+      // on a phone the owner's card sits below the chat, so the reply links to it
+      add(el('div', 'msg bot', HANDOFF.map(para).join('') + '<p class="to-card-p"><a class="to-card" href="#handoff">See the card the owner gets \u2193</a></p>'));
       document.getElementById('handoff-q').textContent = '\u201c' + label + '\u201d';
       document.getElementById('handoff-order').textContent = order || 'None given';
       handoff.hidden = false;
@@ -52,7 +53,17 @@
     setBusy(false);
     var focusTo = fresh[0] || chips.querySelector('.chip');
     if (focusTo) focusTo.focus({ preventScroll: true });
+    // keep the chips (and the reply above them) in view as the conversation grows
+    chips.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }
+
+  log.addEventListener('click', function (e) {
+    var a = e.target.closest('a.to-card');
+    if (!a) return;
+    e.preventDefault();
+    handoff.scrollIntoView({ block: 'start' });
+    handoff.focus({ preventScroll: true });
+  });
 
   chips.addEventListener('click', function (e) {
     var c = e.target.closest('.chip');
