@@ -4,11 +4,19 @@
 .eyebrow { color: var(--sun); font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
 .small { font-size: .875rem; }
 
-.ov-hero { padding: 40px 0 8px; max-width: 760px; }
+.ov-hero { padding: 40px 0 8px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: center; }
+.fan { position: relative; height: 420px; }
+.fan img {
+  position: absolute; top: 50%; left: 50%; width: 52%; border-radius: 14px; border: 1px solid rgba(242, 248, 252, .18);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .38); transform-origin: 50% 110%;
+}
+.fan img:nth-child(1) { transform: translate(-50%, -50%) translateX(-38%) rotate(-9deg); }
+.fan img:nth-child(3) { transform: translate(-50%, -50%) translateX(38%) rotate(9deg); }
+.fan img:nth-child(2) { transform: translate(-50%, -50%) translateY(-4%); z-index: 1; }
 .ov-hero .lede { margin-top: 18px; font-size: 1.125rem; max-width: 62ch; }
-.route { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.route { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .route a {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px;
   border: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: .9375rem;
   transition: border-color .2s var(--ease-out), background-color .2s var(--ease-out);
 }
@@ -19,6 +27,7 @@
 .block > h2 { margin-bottom: 14px; }
 .section-lede { max-width: 62ch; }
 .facts { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.facts li, .section-lede, .concept-copy p { text-wrap: pretty; }
 .facts li::marker { color: var(--sun); }
 .panel h3 { margin-bottom: 10px; }
 .panel p + p { margin-top: 10px; }
@@ -52,11 +61,11 @@
 .phone[data-view="story"] { background: #0d1720; max-width: min(320px, 46vh); }
 .phone[data-view="story"] .media img, .phone[data-view="story"] .media video { aspect-ratio: 9 / 16; }
 .phone[data-view="story"] .chrome-top, .phone[data-view="story"] .chrome-bot { position: absolute; left: 0; right: 0; z-index: 1; background: none; color: #fff; }
-.phone[data-view="story"] .chrome-top { top: 0; padding-top: 16px; background: linear-gradient(rgba(0, 0, 0, .35), transparent); }
+.phone[data-view="story"] .chrome-top { top: 0; padding-top: 16px; padding-bottom: 22px; background: linear-gradient(rgba(10, 18, 24, .72), rgba(10, 18, 24, .38) 60%, transparent); text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
 .phone[data-view="story"] .chrome-top::before {
   content: ""; position: absolute; left: 10px; right: 10px; top: 7px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .55);
 }
-.phone[data-view="story"] .chrome-top small { color: rgba(255, 255, 255, .8); }
+.phone[data-view="story"] .chrome-top small { color: #fff; opacity: .92; }
 .phone[data-view="story"] .chrome-bot { bottom: 0; justify-content: center; padding-bottom: 14px; background: linear-gradient(transparent, rgba(0, 0, 0, .3)); }
 .phone[data-view="story"] .chrome-bot > span:first-child { display: none; }
 .phone[data-view="story"] .shop-now { background: #fff; border-radius: 999px; padding: 8px 18px; }
@@ -100,11 +109,21 @@ tbody th a { color: var(--ink); }
 .card b { font-size: 1.125rem; }
 
 @media (max-width: 900px) {
+  .ov-hero { grid-template-columns: minmax(0, 1fr); }
+  .fan { height: 260px; max-width: 420px; width: 100%; justify-self: center; }
+  .fan img { width: 46%; }
   .brief-grid, .checks-grid, .earlier-grid { grid-template-columns: minmax(0, 1fr); }
   .concept, .split { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .phone-col { justify-self: center; width: 100%; max-width: 320px; }
 }
 @media (max-width: 640px) {
+  .claims thead { display: none; }
+  .claims, .claims tbody, .claims tr, .claims td { display: block; }
+  .claims tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .claims td { border: 0; padding: 2px 0; }
+  .claims td:first-child { font-weight: 600; }
+  .claims td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--soft); }
+  .fan { height: 220px; }
   .ov-hero { padding-top: 24px; }
   .block { padding-top: 64px; }
   .phone { border-width: 5px; border-radius: 22px; }
