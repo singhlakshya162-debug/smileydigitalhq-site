@@ -103,6 +103,10 @@ test('contact links', async () => {
   const links = await page.$$eval('a', as => as.map(a => a.getAttribute('href')));
   assert.ok(links.includes('/example/'), 'link to /example/');
   assert.ok(links.includes('/example/halyard/'), 'link to /example/halyard/');
+  assert.ok(links.includes('/example/skerry/'), 'link to /example/skerry/');
+  assert.equal(await page.locator('#ads a[href="/example/skerry/"]').count(), 1, 'whole pilot link in #ads');
+  assert.equal(await page.locator('#sites a[href="/example/skerry/shop/?from=c1"]').count(), 1, 'landing page link in #sites');
+  assert.equal(await page.locator('#agents a[href="/example/skerry/agent/"]').count(), 1, 'agent link in #agents');
 });
 
 test('no horizontal scroll', async () => {

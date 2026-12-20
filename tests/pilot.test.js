@@ -299,9 +299,69 @@ test('overview: made-up label', async () => {
   assert.match(await text(page, 'footer'), LABEL);
   const all = await text(page, 'body');
   assert.doesNotMatch(all, PRICE); assert.doesNotMatch(all, BANNED);
-  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 1);
+  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 0, 'overview is indexable, like the earlier examples');
   assert.match(await text(page, '#checks'), /no AI images, no stock photos/i);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+});
+
+// ---------- all three pages ----------
+const fs = require('node:fs');
+const path = require('node:path');
+const { ROOT } = require('./serve');
+
+test('pilot: every page passes the rules', async () => {
+  for (const p of PAGES) {
+    const { page, errors } = await openPage(null, { width: 1280, height: 900 });
+    let bytes = 0;
+    page.on('response', async r => {
+      if (/\.mp4(\?|$)/.test(r.url())) return;
+      try { bytes += (await r.body()).length; } catch (e) { /* redirects have no body */ }
+    });
+    const r = await page.goto(srv.url + p, { waitUntil: 'networkidle' });
+    assert.equal(r.status(), 200, p);
+    assert.deepEqual(errors, [], p);
+    const body = await text(page, 'body');
+    assert.match(body, LABEL, p);
+    assert.doesNotMatch(body, PRICE, p);
+    assert.doesNotMatch(body, BANNED, p);
+    const urls = await page.evaluate(() => [
+      ...[...document.querySelectorAll('img[src]')].map(e => e.src),
+      ...[...document.querySelectorAll('video source[src]')].map(e => e.src),
+      ...[...document.querySelectorAll('video[poster]')].map(e => e.poster),
+      ...[...document.querySelectorAll('link[href]')].map(e => e.href),
+      ...[...document.querySelectorAll('script[src]')].map(e => e.src),
+    ].filter(u => u.startsWith(location.origin)));
+    for (const u of urls) {
+      const res = await page.request.get(u);
+      assert.equal(res.status(), 200, `${p}: ${u}`);
+    }
+    assert.ok(bytes <= 1.5 * 1024 * 1024, `${p} initial load ${Math.round(bytes / 1024)} KB`);
+  }
+});
+
+test('pilot: small phones', async () => {
+  for (const [w, h] of [[360, 640], [740, 360]]) {
+    for (const p of PAGES) {
+      const { page } = await openPage(null, { width: w, height: h });
+      await page.goto(srv.url + p, { waitUntil: 'networkidle' });
+      const sw = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+      assert.ok(sw[0] <= sw[1], `${p} at ${w}x${h}: scrollWidth ${sw[0]} > ${sw[1]}`);
+      const phones = await page.$$eval('.phone', ps => ps.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+      for (const [l, rt] of phones) assert.ok(l >= 0 && rt <= w, `${p} at ${w}x${h}: phone ${l}-${rt}`);
+      if (p.endsWith('/agent/')) {
+        await page.locator('#log').scrollIntoViewIfNeeded();
+        await page.locator('.chips').scrollIntoViewIfNeeded();
+        const box = await page.locator('.chips').boundingBox();
+        assert.ok(box && box.y >= 0 && box.y < h, `agent chips on screen at ${w}x${h}: ${JSON.stringify(box)}`);
+      }
+    }
+  }
+});
+
+test('pilot: sitemap lists the overview, not the noindex demos', () => {
+  const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  assert.match(sm, /<loc>https:\/\/smileydigitalhq\.com\/example\/skerry\/<\/loc>/);
+  assert.doesNotMatch(sm, /skerry\/(shop|agent)/);
 });
 
 module.exports = { HEAD, LABEL, PRICE, BANNED, PAGES };
