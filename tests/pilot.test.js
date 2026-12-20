@@ -82,6 +82,16 @@ test('shop: made-up label at top and footer', async () => {
   assert.match(await text(page, 'footer'), LABEL);
 });
 
+test('shop: c3 pot row fits inside the phone gutters', async () => {
+  const { page } = await openPage(null, { width: 360, height: 740 });
+  await page.goto(`${srv.url}/example/skerry/shop/?from=c3`);
+  await page.waitForFunction(() => [...document.querySelectorAll('.pot-row img')].every(i => i.complete));
+  const boxes = await page.$$eval('.pot-row img', is => is.map(i => { const r = i.getBoundingClientRect(); return [r.left, r.right]; }));
+  assert.equal(boxes.length, 4);
+  assert.ok(Math.min(...boxes.map(b => b[0])) >= 15.5, `left ${boxes}`);
+  assert.ok(Math.max(...boxes.map(b => b[1])) <= 344.5, `right ${boxes}`);
+});
+
 // ---------- agent ----------
 const AGENT = () => `${srv.url}/example/skerry/agent/`;
 const bots = page => page.locator('#log .msg.bot').count();
@@ -192,6 +202,106 @@ test('agent: made-up label', async () => {
   const all = await text(page, 'body');
   assert.doesNotMatch(all, PRICE); assert.doesNotMatch(all, BANNED);
   assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 1);
+});
+
+// ---------- overview ----------
+const OV = () => `${srv.url}/example/skerry/`;
+
+test('overview: three concepts with shop links', async () => {
+  const { page, errors } = await openPage(null, { width: 1280, height: 900 });
+  const r = await page.goto(OV());
+  assert.equal(r.status(), 200);
+  for (const c of ['c1', 'c2', 'c3']) {
+    const href = await page.locator(`.concept[data-c="${c}"] a.shop`).getAttribute('href');
+    assert.equal(href, `shop/?from=${c}`);
+    assert.ok(await page.locator(`.concept[data-c="${c}"] .phone img.ad`).count() === 1, `${c} img.ad`);
+  }
+  for (const c of ['c1', 'c2', 'c3']) {
+    await page.goto(OV());
+    await page.locator(`.concept[data-c="${c}"] a.shop`).click();
+    await page.waitForURL(new RegExp(`shop/\\?from=${c}$`));
+    assert.equal(await text(page, '#hero h1'), HEAD[c], c);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('overview: toggle swaps feed and stories', async () => {
+  const { page } = await openPage(null, { width: 1280, height: 900 });
+  await page.goto(OV());
+  const k = page.locator('.concept[data-c="c2"]');
+  const img = k.locator('img.ad');
+  const src = () => k.locator('video source').first().getAttribute('src');
+  assert.match(await img.getAttribute('src'), /ads\/c2_feed\.jpg$/);
+  assert.match(await src(), /ads\/c2-4x5\.mp4$/);
+  assert.equal(await k.locator('button[data-view="feed"]').getAttribute('aria-pressed'), 'true');
+  await k.locator('button[data-view="story"]').click();
+  assert.match(await img.getAttribute('src'), /ads\/c2_story\.jpg$/);
+  assert.match(await src(), /ads\/c2-9x16\.mp4$/);
+  assert.match(await k.locator('video').getAttribute('poster'), /ads\/c2-9x16\.jpg$/);
+  assert.equal(await k.locator('button[data-view="story"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await k.locator('button[data-view="feed"]').getAttribute('aria-pressed'), 'false');
+  assert.equal(await k.locator('.phone').getAttribute('data-view'), 'story');
+  await k.locator('button[data-view="feed"]').click();
+  assert.match(await img.getAttribute('src'), /ads\/c2_feed\.jpg$/);
+});
+
+test('overview: no video autoplays', async () => {
+  const { page } = await openPage(null, { reducedMotion: 'reduce' });
+  await page.goto(OV());
+  const vids = page.locator('video');
+  assert.equal(await vids.count(), 3);
+  for (let i = 0; i < 3; i++) {
+    const v = vids.nth(i);
+    assert.equal(await v.getAttribute('autoplay'), null);
+    assert.equal(await v.getAttribute('preload'), 'none');
+    assert.ok(await v.getAttribute('poster'));
+    assert.notEqual(await v.getAttribute('playsinline'), null);
+  }
+  await page.waitForTimeout(2000);
+  assert.deepEqual(await page.$$eval('video', vs => vs.map(v => v.paused)), [true, true, true]);
+});
+
+test('overview: match table equals HEAD', async () => {
+  const { page } = await openPage(null);
+  await page.goto(OV());
+  const rows = await page.$$eval('#page table tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.replace(/\s+/g, ' ').trim())));
+  assert.equal(rows.length, 3);
+  ['c1', 'c2', 'c3'].forEach((c, i) => {
+    assert.ok(rows[i].filter(t => t === HEAD[c]).length >= 2, `${c} ad and page headline: ${rows[i]}`);
+  });
+});
+
+test('overview: earlier work links', async () => {
+  const { page } = await openPage(null);
+  await page.goto(OV());
+  const hrefs = await page.$$eval('#earlier a', as => as.map(a => a.getAttribute('href')));
+  assert.ok(hrefs.includes('/example/'), hrefs.join());
+  assert.ok(hrefs.includes('/example/halyard/'), hrefs.join());
+  for (const id of ['brief', 'ads', 'page', 'agent', 'checks', 'earlier']) assert.equal(await page.locator('#' + id).count(), 1, id);
+  assert.equal(await page.locator('#agent a[href="agent/"]').count() >= 1, true, 'agent link');
+});
+
+test('overview: no-JS shows all feed ads and links', async () => {
+  const { page } = await openPage(null, { js: false });
+  await page.goto(OV());
+  for (const c of ['c1', 'c2', 'c3']) {
+    const img = page.locator(`.concept[data-c="${c}"] img.ad`);
+    assert.match(await img.getAttribute('src'), new RegExp(`ads/${c}_feed\\.jpg$`));
+    assert.ok(await img.evaluate(e => e.complete && e.naturalWidth > 0), `${c} loads`);
+    assert.ok(await page.locator(`.concept[data-c="${c}"] a.shop`).isVisible(), `${c} link`);
+  }
+});
+
+test('overview: made-up label', async () => {
+  const { page } = await openPage(null, { width: 390, height: 844 });
+  await page.goto(OV());
+  assert.match(await text(page, 'body'), LABEL);
+  assert.match(await text(page, 'footer'), LABEL);
+  const all = await text(page, 'body');
+  assert.doesNotMatch(all, PRICE); assert.doesNotMatch(all, BANNED);
+  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 1);
+  assert.match(await text(page, '#checks'), /no AI images, no stock photos/i);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
 });
 
 module.exports = { HEAD, LABEL, PRICE, BANNED, PAGES };
