@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SKERRY porridge pots (made-up brand, studio demo)</title>
+<meta name="description" content="A demo storefront for SKERRY, a made-up brand of high-protein porridge pots, built by Smiley Digital as a studio example. Nothing is sold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shop.css">
+<link rel="preload" as="image" href="img/pot-syrup-front.webp">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<p class="demo-bar"><strong>SKERRY is a made-up brand for a Smiley Digital studio demo.</strong> Nothing here is for sale. <a href="../">See how the pilot was built</a></p>
+
+<header class="top">
+  <a class="wordmark" href="#main" aria-label="SKERRY, back to the top">skerry</a>
+  <nav aria-label="Page sections">
+    <a href="#flavours">Flavours</a>
+    <a href="#how">How it works</a>
+    <a href="#ingredients">Ingredients</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-small" href="#offer">Taster box</a>
+</header>
+
+<main id="main">
+  <section id="hero" data-from="c1" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Hot water. Three minutes.</h1>
+      <div class="line" aria-hidden="true"></div>
+      <p class="lede">Peel, pour to the line, stir. Three minutes later it's porridge, with 20g protein in every pot.</p>
+      <div class="actions">
+        <a class="btn" href="#offer">Get the taster box</a>
+        <a class="text-link" href="#how">How it works</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img class="pot-one" src="img/pot-syrup-front.webp" width="900" height="996" alt="A SKERRY Golden Syrup porridge pot, rendered in code">
+      <div class="pot-row" hidden>
+        <img src="img/pot-original-front.webp" width="900" height="996" alt="Original pot">
+        <img src="img/pot-syrup-front.webp" width="900" height="996" alt="Golden Syrup pot">
+        <img src="img/pot-apple-front.webp" width="900" height="996" alt="Cinnamon Apple pot">
+        <img src="img/pot-choc-front.webp" width="900" height="996" alt="Dark Chocolate pot">
+      </div>
+    </div>
+  </section>
+
+  <section id="flavours" aria-labelledby="flavours-title">
+    <div class="wrap">
+      <h2 id="flavours-title">Four flavours</h2>
+      <p class="section-lede">Every pot starts from the same six-ingredient base. The flavour is the last ingredient on the list.</p>
+      <ul class="flavour-list">
+        <li class="flavour" style="--f:var(--flavour-original);--on-f:var(--on-primary)">
+          <img src="img/pot-original-front.webp" width="900" height="996" alt="" loading="lazy">
+          <div class="flavour-field"><h3>Original</h3><p>Oats and a pinch of sea salt. The plain one.</p></div>
+        </li>
+        <li class="flavour" style="--f:var(--flavour-syrup);--on-f:var(--text)">
+          <img src="img/pot-syrup-front.webp" width="900" height="996" alt="" loading="lazy">
+          <div class="flavour-field"><h3>Golden Syrup</h3><p>Golden syrup stirred through the oats.</p></div>
+        </li>
+        <li class="flavour" style="--f:var(--flavour-apple);--on-f:var(--text)">
+          <img src="img/pot-apple-front.webp" width="900" height="996" alt="" loading="lazy">
+          <div class="flavour-field"><h3>Cinnamon Apple</h3><p>Pieces of dried apple with cinnamon.</p></div>
+        </li>
+        <li class="flavour" style="--f:var(--flavour-choc);--on-f:var(--on-primary)">
+          <img src="img/pot-choc-front.webp" width="900" height="996" alt="" loading="lazy">
+          <div class="flavour-field"><h3>Dark Chocolate</h3><p>Cocoa, with dark chocolate chips on top.</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap how-grid">
+      <h2 id="how-title">How to make it</h2>
+      <ol class="steps">
+        <li><span class="n" aria-hidden="true">1</span><h3>Peel the lid</h3><p>Pull the tab at the front. The foil comes off in one piece.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>Add hot water to the line</h3><p>There's a dashed line printed inside the pot. Fill to it, no more.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>Stir, then wait three minutes</h3><p>Stir from the bottom, put the lid back on loosely, and give it three minutes.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="ingredients" aria-labelledby="ing-title">
+    <div class="wrap ing-grid">
+      <figure class="label-shot">
+        <img src="img/pot-original-back.webp" width="900" height="996" alt="The back label of an Original pot: method, ingredients, protein and allergens" loading="lazy">
+        <figcaption>The back of the Original pot, as printed.</figcaption>
+      </figure>
+      <div id="facts" class="panel">
+        <h2 id="ing-title">Ingredients and nutrition</h2>
+        <dl class="numbers">
+          <div><dt>Protein per pot</dt><dd>20g</dd></div>
+          <div><dt>Ingredients</dt><dd>6</dd></div>
+          <div><dt>Pots per box</dt><dd>8</dd></div>
+        </dl>
+        <h3>Original: 6 ingredients</h3>
+        <p class="ing-list">Wholegrain oats, pea protein, faba bean protein, oat bran, sea salt, natural flavouring.</p>
+        <h3>The other flavours</h3>
+        <ul class="swaps">
+          <li><strong>Golden Syrup</strong> has golden syrup in place of the flavouring.</li>
+          <li><strong>Cinnamon Apple</strong> has dried apple and cinnamon.</li>
+          <li><strong>Dark Chocolate</strong> has cocoa powder and dark chocolate chips.</li>
+        </ul>
+        <p>Every flavour has 6 ingredients and 20g protein per pot.</p>
+        <div class="allergens" role="note">
+          <h3>Allergens</h3>
+          <p>Contains oats. Made in a site that also handles milk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="delivery" aria-labelledby="delivery-title">
+    <div class="wrap delivery-grid">
+      <h2 id="delivery-title">Delivery and subscription</h2>
+      <div class="notes">
+        <p><strong>Boxes of 8.</strong> Pick one flavour or mix them. The box fits through most letterboxes.</p>
+        <p><strong>Subscribe or don't.</strong> A subscription sends a box on the schedule you choose. You can skip, pause or cancel any delivery from your account, or ask <a href="../agent/">our support agent</a>.</p>
+        <p><strong>Start with the taster box.</strong> One pot of each flavour, so you know which to order next.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-wrap">
+      <h2 id="faq-title">Questions</h2>
+      <details>
+        <summary>Can I use milk instead of water?</summary>
+        <p>The pot is made for hot water up to the line, and the method on the back is written for water. If you use something else, the texture will be different.</p>
+      </details>
+      <details>
+        <summary>Can I make it in a microwave?</summary>
+        <p>No. Take the foil off and use hot water from the kettle. The pot isn't made for the microwave.</p>
+      </details>
+      <details>
+        <summary>I have an allergy or a health question.</summary>
+        <p>The allergens are on every pot: it contains oats and is made in a site that also handles milk. For anything about your own health or diet, our support team passes you to a person rather than guessing.</p>
+      </details>
+      <details>
+        <summary>Can I recycle the pot?</summary>
+        <p>In this demo, recycling details are left out because the brand is made up. A real page would say what each part is made of and where it goes.</p>
+      </details>
+      <details>
+        <summary>Is SKERRY a real brand?</summary>
+        <p>No. SKERRY is a made-up brand. Smiley Digital built this page, the ads that point to it, and a support agent to show a whole pilot in one place. <a href="../">See the pilot overview</a>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="offer" aria-labelledby="offer-title">
+    <div class="wrap offer-grid">
+      <div>
+        <h2 id="offer-title">The taster box</h2>
+        <p>One pot of each flavour: Original, Golden Syrup, Cinnamon Apple and Dark Chocolate.</p>
+        <button class="btn btn-on-dark buy" type="button" aria-haspopup="dialog">Get the taster box</button>
+      </div>
+      <div class="offer-pots" aria-hidden="true">
+        <img src="img/pot-original-front.webp" width="900" height="996" alt="" loading="lazy">
+        <img src="img/pot-syrup-front.webp" width="900" height="996" alt="" loading="lazy">
+        <img src="img/pot-apple-front.webp" width="900" height="996" alt="" loading="lazy">
+        <img src="img/pot-choc-front.webp" width="900" height="996" alt="" loading="lazy">
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="demo-note" aria-labelledby="demo-note-title">
+  <h2 id="demo-note-title">This is a demo</h2>
+  <p>SKERRY is made up, so nothing is sold and no payment is taken. On a real pilot this button goes to the brand's checkout.</p>
+  <form method="dialog"><button class="btn" value="close">Close</button></form>
+</dialog>
+
+<footer>
+  <div class="wrap foot">
+    <span class="wordmark" aria-hidden="true">skerry</span>
+    <p><strong>SKERRY is a made-up brand for a Smiley Digital studio demo.</strong> The pots are rendered in code. No product, price or company here is real.</p>
+    <p><a href="../">The whole pilot</a> · <a href="../agent/">Support agent</a> · <a href="/">Smiley Digital</a></p>
+  </div>
+</footer>
+<script src="shop.js" defer></script>
+</body>
+</html>

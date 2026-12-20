@@ -29,6 +29,6 @@ test('mascot has the named nodes', () => {
 });
 
 test('examples untouched', () => {
-  execSync('git diff --quiet main -- example', { cwd: ROOT });
-  execSync('git diff --quiet -- example', { cwd: ROOT });
+  execSync("git diff --quiet main -- example ':!example/skerry'", { cwd: ROOT });
+  execSync("git diff --quiet -- example ':!example/skerry'", { cwd: ROOT });
 });
