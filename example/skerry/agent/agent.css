@@ -1,0 +1,82 @@
+/* SKERRY support agent demo: page layout and chat. Tokens come from ../pilot.css. */
+.intro { max-width: 640px; margin: 28px 0 32px; }
+.intro p { margin-top: 12px; font-size: 1.0625rem; }
+.agent-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: start; }
+
+/* the chat sits on SKERRY's own haar and slate, like the widget would on the shop */
+.chat {
+  --s-ink: #1A1F22; --s-slate: #1F4256; --s-haar: #EEF2EF; --s-haar2: #DCE4E0; --s-muted: #4F5B60; --s-amber: #D9901F;
+  background: var(--s-haar); color: var(--s-ink); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(2, 14, 26, .45);
+}
+.chat .soft { color: var(--s-muted); }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--s-slate); color: var(--s-haar); }
+.chat-head h2 { font-size: 1.0625rem; letter-spacing: 0; }
+.chat-head p, .chat-head .soft { font-size: .8125rem; color: rgba(238, 242, 239, .85); }
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--s-haar); color: var(--s-slate); font: 800 1.25rem/1 "Plus Jakarta Sans", sans-serif; padding-bottom: 3px;
+}
+#log { display: flex; flex-direction: column; gap: 10px; padding: 20px; min-height: 300px; max-height: 56vh; overflow-y: auto; overscroll-behavior: contain; }
+.msg { max-width: 86%; padding: 11px 15px; border-radius: 16px; line-height: 1.5; }
+.msg.bot { align-self: flex-start; background: #fff; border: 1px solid rgba(26, 31, 34, .08); border-bottom-left-radius: 4px; }
+.msg.you { align-self: flex-end; background: var(--s-slate); color: var(--s-haar); border-bottom-right-radius: 4px; }
+.msg p + p { margin-top: 6px; }
+.msg.enter { animation: rise .35s var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--s-muted); animation: blink 1s infinite ease-in-out; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+.done { align-self: flex-start; max-width: 86%; border: 2px solid #2F7D4F; background: #fff; border-radius: 12px; padding: 12px 15px; }
+.done strong { display: block; color: #2F7D4F; }
+.done span { color: var(--s-muted); font-size: .9375rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid rgba(26, 31, 34, .1); background: var(--s-haar2); }
+.chip {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--s-slate); background: var(--s-haar); color: var(--s-slate);
+  font: 600 .9375rem/1.2 "Plus Jakarta Sans", sans-serif;
+  transition: background-color .2s var(--ease-out), color .2s var(--ease-out), opacity .2s;
+}
+.chip:hover { background: var(--s-slate); color: var(--s-haar); }
+.chip.new { border-color: var(--s-amber); border-style: dashed; }
+.chip[aria-disabled="true"] { opacity: .45; cursor: progress; }
+.chip[aria-disabled="true"]:hover { background: var(--s-haar); color: var(--s-slate); }
+.chat :focus-visible { outline: 3px solid var(--s-amber); outline-offset: 2px; }
+.note { padding: 12px 20px 16px; font-size: .875rem; color: var(--s-muted); background: var(--s-haar2); }
+html:not(.js) .chips, html:not(.js) #log { display: none; }
+.sample { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.sample-title { font-weight: 600; }
+.sample .handoff-card { margin-top: 6px; }
+
+/* side: the handoff the owner receives, then the rules */
+.side { display: grid; gap: 20px; }
+.handoff-card { border-radius: 16px; padding: 20px 22px; background: var(--sun); color: var(--deep); }
+.handoff-card .soft { color: rgba(6, 34, 58, .78); }
+.handoff-card h3 { font-size: 1.25rem; }
+.handoff-card dl { margin: 14px 0 0; display: grid; gap: 10px; }
+.handoff-card dt { font-size: .8125rem; font-weight: 700; }
+.handoff-card dd { margin: 0; }
+.due { margin-top: 14px; font-weight: 700; border-top: 2px dashed rgba(6, 34, 58, .4); padding-top: 12px; }
+#handoff:not([hidden]) { animation: rise .45s var(--ease-out) both; }
+#handoff:focus { outline: none; }
+#rules h2 { font-size: 1.375rem; margin-bottom: 4px; }
+#rules h3 { margin-top: 16px; color: var(--sun); }
+#rules ul { margin: 6px 0 0; padding-left: 1.1em; color: var(--soft); }
+#rules li + li { margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msg.enter, #handoff:not([hidden]) { animation: none; }
+  .typing i { animation: none; opacity: .6; }
+}
+@media (max-width: 860px) {
+  .agent-grid { grid-template-columns: 1fr; }
+  #log { max-height: none; min-height: 220px; }
+  .intro { margin: 16px 0 22px; }
+}
+@media (max-width: 420px) {
+  #log, .chips { padding-left: 14px; padding-right: 14px; }
+  .msg { max-width: 92%; }
+}

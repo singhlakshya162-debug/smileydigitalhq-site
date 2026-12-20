@@ -82,4 +82,116 @@ test('shop: made-up label at top and footer', async () => {
   assert.match(await text(page, 'footer'), LABEL);
 });
 
+// ---------- agent ----------
+const AGENT = () => `${srv.url}/example/skerry/agent/`;
+const bots = page => page.locator('#log .msg.bot').count();
+const lastBot = page => page.locator('#log .msg.bot').last().evaluate(e => e.textContent.replace(/\s+/g, ' '));
+async function ask(page, q) {
+  const n = await bots(page);
+  await page.locator(`button.chip[data-q="${q}"]`).first().click();
+  await page.waitForFunction(n => document.querySelectorAll('#log .msg.bot').length > n, n, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('#log .typing'), null, { timeout: 5000 });
+  return lastBot(page);
+}
+
+test('agent: order flow', async () => {
+  const { page, errors } = await openPage(null);
+  await page.goto(AGENT());
+  assert.equal(await page.locator('#log').getAttribute('role'), 'log');
+  assert.equal(await page.locator('#log').getAttribute('aria-live'), 'polite');
+  await ask(page, 'order');
+  assert.equal(await page.locator('button.chip[data-q="order-number"]').count(), 1);
+  assert.match(await page.locator('button.chip[data-q="order-number"]').textContent(), /SK-10482/);
+  const r = await ask(page, 'order-number');
+  assert.match(r, /SK-10482/); assert.match(r, /Thursday/);
+  assert.deepEqual(errors, []);
+});
+
+test('agent: pause flow', async () => {
+  const { page } = await openPage(null);
+  await page.goto(AGENT());
+  await ask(page, 'pause');
+  assert.ok(await page.locator('#log .done').last().isVisible(), '.done card');
+});
+
+test('agent: allergens', async () => {
+  const { page } = await openPage(null);
+  await page.goto(AGENT());
+  const r = await ask(page, 'allergens');
+  assert.match(r, /oats/i); assert.match(r, /milk/i);
+});
+
+test('agent: health questions hand over', async () => {
+  for (const q of ['pregnant', 'diabetic']) {
+    const { page } = await openPage(null);
+    await page.goto(AGENT());
+    assert.equal(await page.locator('#handoff').isVisible(), false, `${q}: hidden at first`);
+    const chip = (await page.locator(`button.chip[data-q="${q}"]`).textContent()).trim();
+    const r = await ask(page, q);
+    assert.doesNotMatch(r, /\b(safe|fine|ok to|recommend)\b/i, q);
+    assert.match(r, /person|team/i, q);
+    assert.ok(await page.locator('#handoff').isVisible(), `${q}: #handoff visible`);
+    const h = await text(page, '#handoff');
+    assert.match(h, /Reply within one working day/);
+    assert.ok(h.includes(chip.replace(/\s+/g, ' ')), `${q}: handoff holds the question`);
+  }
+});
+
+test('agent: double tap gives one reply', async () => {
+  const { page } = await openPage(null);
+  await page.goto(AGENT());
+  const n = await bots(page);
+  await page.evaluate(() => { const b = document.querySelector('button.chip[data-q="order"]'); b.click(); setTimeout(() => b.click(), 30); });
+  await page.waitForTimeout(2200);
+  assert.equal(await page.locator('#log .msg.you').count(), 1);
+  assert.equal(await bots(page), n + 1);
+  // a different chip tapped while the bot is typing is ignored too
+  await page.evaluate(() => { document.querySelector('button.chip[data-q="allergens"]').click(); document.querySelector('button.chip[data-q="pause"]').click(); });
+  await page.waitForTimeout(2200);
+  assert.equal(await page.locator('#log .msg.you').count(), 2);
+  assert.equal(await bots(page), n + 2);
+});
+
+test('agent: keyboard only', async () => {
+  const { page } = await openPage(null);
+  await page.goto(AGENT());
+  let onChip = false;
+  for (let i = 0; i < 40 && !onChip; i++) { await page.keyboard.press('Tab'); onChip = await page.evaluate(() => document.activeElement.matches('button.chip')); }
+  assert.ok(onChip, 'Tab reaches a chip');
+  const n = await bots(page);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(n => document.querySelectorAll('#log .msg.bot').length > n && !document.querySelector('#log .typing'), n, { timeout: 5000 });
+  await page.waitForTimeout(100);
+  assert.ok(await page.evaluate(() => document.activeElement.matches('button.chip')), 'focus lands on a chip');
+});
+
+test('agent: reduced motion replies at once', async () => {
+  const { page } = await openPage(null, { reducedMotion: 'reduce' });
+  await page.goto(AGENT());
+  const n = await bots(page);
+  await page.locator('button.chip[data-q="allergens"]').click();
+  await page.waitForFunction(n => document.querySelectorAll('#log .msg.bot').length > n, n, { timeout: 100 });
+});
+
+test('agent: no-JS shows sample transcript', async () => {
+  const { page } = await openPage(null, { js: false });
+  await page.goto(AGENT());
+  const t = await page.evaluate(() => document.body.innerText);
+  assert.match(t, /SK-10482/);
+  assert.match(t, /Reply within one working day/);
+});
+
+test('agent: made-up label', async () => {
+  const { page } = await openPage(null, { width: 390, height: 844 });
+  await page.goto(AGENT());
+  assert.match(await text(page, 'body'), LABEL);
+  assert.match(await text(page, 'footer'), LABEL);
+  assert.match(await text(page, 'body'), /In the real version customers type their question\./);
+  const rules = await text(page, '#rules');
+  assert.match(rules, /hand/i);
+  const all = await text(page, 'body');
+  assert.doesNotMatch(all, PRICE); assert.doesNotMatch(all, BANNED);
+  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 1);
+});
+
 module.exports = { HEAD, LABEL, PRICE, BANNED, PAGES };
