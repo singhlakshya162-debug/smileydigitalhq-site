@@ -27,9 +27,12 @@ test('prop images exist and fit the budget', () => {
 
 test('cards use the made-up brand', () => {
   const s = fs.readFileSync(path.join(ROOT, 'tools/props/cards.html'), 'utf8');
-  assert.match(s, /HALYARD/);
-  assert.match(s, /Can I take this while pregnant\?/);
-  assert.match(s, /I&#39;ll pass this to our team so the right person can answer\.|I'll pass this to our team so the right person can answer\./);
+  // the same conversation the SKERRY agent demo has (/example/skerry/agent/)
+  assert.match(s, /SKERRY support · AI agent/);
+  assert.doesNotMatch(s, /HALYARD/);
+  assert.match(s, /Is it OK in pregnancy\?/);
+  assert.match(s, /reply within one working day/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'tools/props/shoot.js'), 'utf8'), /example\/skerry\/shop\//, 'website pictures are the SKERRY landing page');
 });
 
 test('flat versions show without 3D', async () => {

@@ -57,7 +57,7 @@ test('headings are the approved copy', async () => {
     "We make the ads that bring people in, the pages that turn them into customers, and the AI agents that handle the busywork after. Everything starts from what's already working in your account.");
   assert.match(norm(await page.locator('#about .panel p').first().textContent()), /builds Meta ads, websites and AI agents for sports-nutrition and supplement brands/);
   assert.ok((await page.locator('#pilot').textContent()).includes("Want a website or an agent instead? Say so in your email and we'll scope that."));
-  assert.ok((await page.locator('#sites').textContent()).includes('This site is our own work.'));
+  assert.ok((await page.locator('#sites').textContent()).includes('Shown: the landing page for SKERRY, a made-up brand.'));
   assert.ok((await page.locator('#agents').textContent()).includes('Every agent is scoped and tested with you before it goes live.'));
 });
 
@@ -107,6 +107,19 @@ test('contact links', async () => {
   assert.equal(await page.locator('#ads a[href="/example/skerry/"]').count(), 1, 'whole pilot link in #ads');
   assert.equal(await page.locator('#sites a[href="/example/skerry/shop/?from=c1"]').count(), 1, 'landing page link in #sites');
   assert.equal(await page.locator('#agents a[href="/example/skerry/agent/"]').count(), 1, 'agent link in #agents');
+});
+
+test('SKERRY is named and shown in the ads, websites and agents chapters', async () => {
+  // the whole pilot leads the ads chapter's links, and every SKERRY link says SKERRY
+  assert.equal(await page.locator('#ads .row a').first().getAttribute('href'), '/example/skerry/');
+  for (const sel of ['#ads a[href="/example/skerry/"]', '#sites a[href="/example/skerry/shop/?from=c1"]', '#agents a[href="/example/skerry/agent/"]'])
+    assert.match(await page.locator(sel).textContent(), /SKERRY/, sel);
+  // the ad pictures lead with the three SKERRY concepts (flat versions and the 3D cards alike)
+  const flat = await page.$$eval('.ads-flat img', is => is.map(i => i.getAttribute('src')));
+  assert.deepEqual(flat.slice(0, 3), ['example/skerry/ads/c1_feed.jpg', 'example/skerry/ads/c2_feed.jpg', 'example/skerry/ads/c3_feed.jpg']);
+  const js = fs.readFileSync(path.join(ROOT, 'js/ocean.js'), 'utf8');
+  const ads = js.match(/addProps\(1, \[(.*?)\]\],/s)[1];
+  assert.deepEqual([...ads.matchAll(/'([^']+\.jpg)'/g)].map(m => m[1]).slice(0, 3), flat.slice(0, 3));
 });
 
 test('no horizontal scroll', async () => {

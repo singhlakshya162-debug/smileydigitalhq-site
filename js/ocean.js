@@ -176,12 +176,12 @@
         });
       });
     }
-    addProps(1, [['example/c1a_feed.jpg', 1080, 1350], ['example/c2b_feed.jpg', 1080, 1350], ['example/halyard/v1_feed.jpg', 1080, 1350], ['example/halyard/v3_feed.jpg', 1080, 1350]],
+    addProps(1, [['example/skerry/ads/c1_feed.jpg', 1080, 1350], ['example/skerry/ads/c2_feed.jpg', 1080, 1350], ['example/skerry/ads/c3_feed.jpg', 1080, 1350], ['example/halyard/v1_feed.jpg', 1080, 1350]],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.3, ah: 2.05, jit: 0.12 } });
     addProps(2, [['assets/props/site-desktop.webp', 1000, 660], ['assets/props/site-phone.webp', 420, 872]],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
     var talk = ['l', 'l', 'r', 'l', 'r'];
-    addProps(3, [['assets/props/label.webp', 711, 161], ['assets/props/card-1.webp', 714, 209], ['assets/props/card-2.webp', 774, 315],
+    addProps(3, [['assets/props/label.webp', 711, 161], ['assets/props/card-1.webp', 714, 209], ['assets/props/card-2.webp', 774, 264],
       ['assets/props/card-3.webp', 714, 209], ['assets/props/card-4.webp', 774, 264]],
       { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.15, al: talk } });
 

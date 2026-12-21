@@ -1,8 +1,8 @@
 // Makes the pictures for the websites (02) and agents (03) chapters:
-//   assets/props/site-desktop.webp  the home page in a browser frame
-//   assets/props/site-phone.webp    /example/ in a phone frame
+//   assets/props/site-desktop.webp  the SKERRY landing page (/example/skerry/shop/) in a browser frame
+//   assets/props/site-phone.webp    the same page in a phone frame
 //   assets/props/label.webp         the "Example conversation" label shown above the cards
-//   assets/props/card-1..4.webp     the example HALYARD support conversation (tools/props/cards.html)
+//   assets/props/card-1..4.webp     the example SKERRY support conversation (tools/props/cards.html)
 // Run: node tools/props/shoot.js   (needs Playwright's Chromium; WebP comes from Chromium's own encoder)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -29,7 +29,7 @@ async function frame(page, shot, kind) {
   const desk = `<div id="f" style="display:inline-block;background:#0e2a42;border-radius:18px;padding:0 0 0;overflow:hidden;border:2px solid rgba(255,255,255,.22)">
       <div style="height:44px;display:flex;align-items:center;gap:9px;padding:0 18px;background:#123552">
         <i style="width:12px;height:12px;border-radius:50%;background:#f6c945"></i><i style="width:12px;height:12px;border-radius:50%;background:#5b7a93"></i><i style="width:12px;height:12px;border-radius:50%;background:#5b7a93"></i>
-        <span style="margin-left:18px;flex:1;max-width:420px;height:26px;border-radius:13px;background:#0b2a44;color:#bcd3e6;font:500 14px/26px system-ui,sans-serif;padding:0 14px">smileydigitalhq.com</span></div>
+        <span style="margin-left:18px;flex:1;max-width:420px;height:26px;border-radius:13px;background:#0b2a44;color:#bcd3e6;font:500 14px/26px system-ui,sans-serif;padding:0 14px">smileydigitalhq.com/example/skerry/shop/</span></div>
       <img src="${src}" style="display:block;width:1280px;height:800px"></div>`;
   const phone = `<div id="f" style="display:inline-block;background:#0b1e30;border-radius:54px;padding:14px;border:2px solid rgba(255,255,255,.25)">
       <div style="border-radius:42px;overflow:hidden;width:390px;height:844px"><img src="${src}" style="display:block;width:390px;height:844px"></div></div>`;
@@ -44,15 +44,14 @@ async function frame(page, shot, kind) {
   const b = await chromium.launch({ args: GL });
   const tool = await (await b.newContext()).newPage();
 
-  // 02: the home page as a visitor sees it first (3D on), and the worked example on a phone
+  // 02: the SKERRY landing page as a visitor from the first ad sees it, on a laptop and on a phone
   const home = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-  await home.goto(srv.url + '/');
-  await home.waitForFunction(() => document.documentElement.dataset.mascot === 'ready', null, { timeout: 20000 });
+  await home.goto(srv.url + '/example/skerry/shop/?from=c1');
   await home.evaluate(() => document.fonts.ready);
-  await home.waitForTimeout(3000);
+  await home.waitForTimeout(1500);
   const homeShot = await home.screenshot();
   const ex = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })).newPage();
-  await ex.goto(srv.url + '/example/');
+  await ex.goto(srv.url + '/example/skerry/shop/?from=c1');
   await ex.evaluate(() => document.fonts.ready);
   await ex.waitForTimeout(1500);
   const exShot = await ex.screenshot();
