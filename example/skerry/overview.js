@@ -12,7 +12,7 @@
 
     function label(state) {
       play.textContent = state === 'playing' ? 'Pause' : state === 'ended' ? 'Play it again' : state === 'paused' ? 'Play' : 'Play the animated version';
-      play.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
+      play.setAttribute('data-state', state);
     }
     function showStill() { video.pause(); video.hidden = true; img.hidden = false; label('idle'); }
 
@@ -22,8 +22,10 @@
       segs.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false'); });
       img.src = 'ads/' + c + '_' + s.img + '.jpg';
       img.setAttribute('width', 1080); img.setAttribute('height', v === 'story' ? 1920 : 1350);
+      img.alt = img.alt.replace(/\b(feed|Stories) ad\b/, v === 'story' ? 'Stories ad' : 'feed ad');
+      video.setAttribute('aria-label', video.getAttribute('aria-label').replace(/animated (feed|Stories) version/, 'animated ' + (v === 'story' ? 'Stories' : 'feed') + ' version'));
       showStill();
-      video.poster = 'ads/' + c + '-' + s.vid + '.jpg';
+      video.poster = img.src; // the still already on screen: no extra download
       source.src = 'ads/' + c + '-' + s.vid + '.mp4';
       video.load();
     }
@@ -35,7 +37,7 @@
     });
 
     play.addEventListener('click', function () {
-      if (!video.paused) { video.pause(); return; }
+      if (!video.paused) { video.pause(); label('paused'); return; }
       img.hidden = true; video.hidden = false;
       if (video.ended) video.currentTime = 0;
       var p = video.play();

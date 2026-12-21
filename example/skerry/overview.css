@@ -81,7 +81,7 @@
 .seg[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--deep); }
 .play { flex-basis: 100%; }
 .play::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: 10px; border-left: 9px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; vertical-align: -1px; }
-.play[aria-pressed="true"]::before { content: ""; width: 9px; height: 10px; border: 0; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px); }
+.play[data-state="playing"]::before { content: ""; width: 9px; height: 10px; border: 0; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px); }
 
 /* page and agent */
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }

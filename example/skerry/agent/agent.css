@@ -48,7 +48,7 @@
 .to-card-p { display: none; }
 .to-card { color: var(--s-slate); font-weight: 600; }
 .note { padding: 12px 20px 16px; font-size: .875rem; color: var(--s-muted); background: var(--s-haar2); }
-html:not(.js) .chips, html:not(.js) #log { display: none; }
+html:not(.js) .chips, html:not(.js) #log, html:not(.js) .note { display: none; }
 .sample { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 .sample-title { font-weight: 600; }
 .sample .handoff-card { margin-top: 6px; }

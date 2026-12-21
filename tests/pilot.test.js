@@ -283,7 +283,9 @@ test('overview: toggle swaps feed and stories', async () => {
   await k.locator('button[data-view="story"]').click();
   assert.match(await img.getAttribute('src'), /ads\/c2_story\.jpg$/);
   assert.match(await src(), /ads\/c2-9x16\.mp4$/);
-  assert.match(await k.locator('video').getAttribute('poster'), /ads\/c2-9x16\.jpg$/);
+  assert.match(await k.locator('video').getAttribute('poster'), /ads\/c2_story\.jpg$/);
+  assert.match(await img.getAttribute('alt'), /Stories ad/, 'alt follows the toggle');
+  assert.match(await k.locator('video').getAttribute('aria-label'), /Stories/, 'video label follows the toggle');
   assert.equal(await k.locator('button[data-view="story"]').getAttribute('aria-pressed'), 'true');
   assert.equal(await k.locator('button[data-view="feed"]').getAttribute('aria-pressed'), 'false');
   assert.equal(await k.locator('.phone').getAttribute('data-view'), 'story');
@@ -417,6 +419,50 @@ test('pilot: sitemap lists the overview, not the noindex demos', () => {
   const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   assert.match(sm, /<loc>https:\/\/smileydigitalhq\.com\/example\/skerry\/<\/loc>/);
   assert.doesNotMatch(sm, /skerry\/(shop|agent)/);
+});
+
+test('overview: play button is a plain button with a changing label', async () => {
+  const { page } = await openPage(null, { width: 1280, height: 900 });
+  await page.goto(OV());
+  const k = page.locator('.concept[data-c="c1"]');
+  const play = k.locator('.play');
+  assert.equal(await play.getAttribute('aria-pressed'), null);
+  await play.click();
+  await page.waitForFunction(() => !document.querySelector('.concept[data-c="c1"] video').paused);
+  assert.equal(await play.textContent(), 'Pause');
+  assert.equal(await play.getAttribute('aria-pressed'), null, 'no toggle semantics mid-session');
+  await play.click();
+  assert.equal(await play.textContent(), 'Play');
+});
+
+test('overview: posters cost nothing extra on load', async () => {
+  const { page } = await openPage(null, { width: 1280, height: 900 });
+  const got = [];
+  page.on('request', r => got.push(r.url()));
+  await page.goto(OV(), { waitUntil: 'networkidle' });
+  assert.deepEqual(got.filter(u => /-(4x5|9x16)\.(jpg|mp4)$/.test(u)), [], 'no separate poster or video downloads before Play');
+  for (const c of ['c1', 'c2', 'c3']) assert.match(await page.locator(`.concept[data-c="${c}"] video`).getAttribute('poster'), new RegExp(`ads/${c}_feed\\.jpg$`));
+});
+
+test('pilot: the js class is set before first paint', () => {
+  for (const f of ['example/skerry/index.html', 'example/skerry/shop/index.html', 'example/skerry/agent/index.html']) {
+    const head = fs.readFileSync(path.join(ROOT, f), 'utf8').split('</head>')[0];
+    assert.match(head, /<script>[^<]*classList\.add\('js'\)[^<]*<\/script>/, f);
+  }
+});
+
+test('agent: no-JS view drops the pick-a-question note', async () => {
+  const { page } = await openPage(null, { js: false });
+  await page.goto(AGENT());
+  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /Here you pick one/);
+});
+
+test('shop: nutrition caption fits every row', async () => {
+  const { page } = await openPage(null);
+  await page.goto(`${srv.url}/example/skerry/shop/`);
+  const cap = await text(page, '#facts table caption');
+  const rows = await page.$$eval('#facts table th', ths => ths.map(t => t.textContent));
+  if (rows.some(r => /per box/i.test(r))) assert.doesNotMatch(cap, /^Per pot/i, cap);
 });
 
 module.exports = { HEAD, LABEL, PRICE, BANNED, PAGES };
