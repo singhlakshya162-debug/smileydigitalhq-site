@@ -104,15 +104,15 @@ test('contact links', async () => {
   assert.ok(links.includes('/example/'), 'link to /example/');
   assert.ok(links.includes('/example/halyard/'), 'link to /example/halyard/');
   assert.ok(links.includes('/example/skerry/'), 'link to /example/skerry/');
-  assert.equal(await page.locator('#ads a[href="/example/skerry/"]').count(), 1, 'whole pilot link in #ads');
-  assert.equal(await page.locator('#sites a[href="/example/skerry/shop/?from=c1"]').count(), 1, 'landing page link in #sites');
-  assert.equal(await page.locator('#agents a[href="/example/skerry/agent/"]').count(), 1, 'agent link in #agents');
+  assert.equal(await page.locator('#ads .row a[href="/example/skerry/"]').count(), 1, 'whole pilot link in #ads');
+  assert.equal(await page.locator('#sites .row a[href="/example/skerry/shop/?from=c1"]').count(), 1, 'landing page link in #sites');
+  assert.equal(await page.locator('#agents .row a[href="/example/skerry/agent/"]').count(), 1, 'agent link in #agents');
 });
 
 test('SKERRY is named and shown in the ads, websites and agents chapters', async () => {
   // the whole pilot leads the ads chapter's links, and every SKERRY link says SKERRY
   assert.equal(await page.locator('#ads .row a').first().getAttribute('href'), '/example/skerry/');
-  for (const sel of ['#ads a[href="/example/skerry/"]', '#sites a[href="/example/skerry/shop/?from=c1"]', '#agents a[href="/example/skerry/agent/"]'])
+  for (const sel of ['#ads .row a[href="/example/skerry/"]', '#sites .row a[href="/example/skerry/shop/?from=c1"]', '#agents .row a[href="/example/skerry/agent/"]'])
     assert.match(await page.locator(sel).textContent(), /SKERRY/, sel);
   // the ad pictures lead with the three SKERRY concepts (flat versions and the 3D cards alike)
   const flat = await page.$$eval('.ads-flat img', is => is.map(i => i.getAttribute('src')));

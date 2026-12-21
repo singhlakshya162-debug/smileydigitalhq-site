@@ -93,10 +93,11 @@
     var grids = {};
     function addProps(k, srcs, grid) {
       grids[k] = grid;
-      // each source is [file, width, height]: the size is known up front, so pictures never shift as others load
+      // each source is [file, width, height, link]: the size is known up front, so pictures never shift as others load;
+      // the link is where a click on the picture goes (the text links stay the keyboard and screen-reader route)
       srcs.forEach(function (s, j) {
         var pm = new T.Mesh(unit, new T.MeshBasicMaterial({ color: 0xdadada, transparent: true, opacity: 0 }));
-        pm.userData = { k: k, j: j, y: 0, s: j + k, src: s[0], ok: false, aspect: s[1] / s[2], px: s[2] };
+        pm.userData = { k: k, j: j, y: 0, s: j + k, src: s[0], href: s[3], ok: false, aspect: s[1] / s[2], px: s[2] };
         pm.visible = false; scene.add(pm); props.push(pm);
       });
     }
@@ -176,13 +177,13 @@
         });
       });
     }
-    addProps(1, [['example/skerry/ads/c1_feed.jpg', 1080, 1350], ['example/skerry/ads/c2_feed.jpg', 1080, 1350], ['example/skerry/ads/c3_feed.jpg', 1080, 1350], ['example/halyard/v1_feed.jpg', 1080, 1350]],
+    addProps(1, [['example/skerry/ads/c1_feed.jpg', 1080, 1350, '/example/skerry/shop/?from=c1'], ['example/skerry/ads/c2_feed.jpg', 1080, 1350, '/example/skerry/shop/?from=c2'], ['example/skerry/ads/c3_feed.jpg', 1080, 1350, '/example/skerry/shop/?from=c3'], ['example/halyard/v1_feed.jpg', 1080, 1350, '/example/halyard/']],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.3, ah: 2.05, jit: 0.12 } });
-    addProps(2, [['assets/props/site-desktop.webp', 1000, 660], ['assets/props/site-phone.webp', 420, 872]],
+    addProps(2, [['assets/props/site-desktop.webp', 1000, 660, '/example/skerry/shop/?from=c1'], ['assets/props/site-phone.webp', 420, 872, '/example/skerry/shop/?from=c1']],
       { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
     var talk = ['l', 'l', 'r', 'l', 'r'];
-    addProps(3, [['assets/props/label.webp', 711, 161], ['assets/props/card-1.webp', 714, 209], ['assets/props/card-2.webp', 774, 264],
-      ['assets/props/card-3.webp', 714, 209], ['assets/props/card-4.webp', 774, 264]],
+    addProps(3, [['assets/props/label.webp', 711, 161, '/example/skerry/agent/'], ['assets/props/card-1.webp', 714, 209, '/example/skerry/agent/'], ['assets/props/card-2.webp', 774, 264, '/example/skerry/agent/'],
+      ['assets/props/card-3.webp', 714, 209, '/example/skerry/agent/'], ['assets/props/card-4.webp', 774, 264, '/example/skerry/agent/']],
       { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.15, al: talk } });
 
     // bloom on capable devices; a second pass draws the mascot on top
@@ -205,6 +206,19 @@
     var p = SD.progress(), px = 0, py = 0, tpx = 0, tpy = 0, vis = !document.hidden, frameFns = [];
     addEventListener('pointermove', function (e) { if (!SD.reduced) { tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5; } }, { passive: true });
     document.addEventListener('visibilitychange', function () { vis = !document.hidden; });
+
+    // pictures are links: find the shown picture under the pointer, unless the pointer is on the page's own text or controls
+    var ray = new T.Raycaster(), ndc = new T.Vector2();
+    function picAt(e) {
+      if (e.target.closest && e.target.closest('a, button, input, summary, header, nav, .chap')) return null;
+      ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      var live = props.filter(function (m) { return m.visible && m.userData.href && m.material.opacity > 0.5; });
+      var hit = ray.intersectObjects(live, false)[0];
+      return hit ? hit.object.userData.href : null;
+    }
+    addEventListener('pointermove', function (e) { root.style.cursor = picAt(e) ? 'pointer' : ''; }, { passive: true });
+    addEventListener('click', function (e) { var h = e.button === 0 && picAt(e); if (h) location.href = h; });
     var look = new T.Vector3(), clock = new T.Clock(), lastT = 0;
 
     function frame() {

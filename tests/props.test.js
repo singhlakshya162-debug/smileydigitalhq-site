@@ -182,3 +182,44 @@ test('the example label reads in 3D', async () => {
     assert.ok(r.top >= r.bar, `${w}x${h}: example label at ${r.top.toFixed(0)} is under the header (${r.bar.toFixed(0)})`);
   }
 });
+
+// every picture is also a link: an ad opens the page it sends people to, the website shots open that page,
+// and the chat cards open the agent demo (the text links stay the keyboard and screen-reader route)
+const PIC_LINKS = {
+  'example/skerry/ads/c1_feed.jpg': '/example/skerry/shop/?from=c1',
+  'example/skerry/ads/c2_feed.jpg': '/example/skerry/shop/?from=c2',
+  'example/skerry/ads/c3_feed.jpg': '/example/skerry/shop/?from=c3',
+  'example/halyard/v1_feed.jpg': '/example/halyard/',
+  'assets/props/site-desktop.webp': '/example/skerry/shop/?from=c1',
+  'assets/props/site-phone.webp': '/example/skerry/shop/?from=c1',
+  'assets/props/card-1.webp': '/example/skerry/agent/',
+  'assets/props/card-4.webp': '/example/skerry/agent/',
+};
+
+test('flat pictures link to the example they show', async () => {
+  const { page } = await openPage(null, { js: false });
+  await page.goto(srv.url + '/');
+  for (const [src, href] of Object.entries(PIC_LINKS)) {
+    const a = page.locator(`.flat a:has(img[src="${src}"])`);
+    assert.equal(await a.getAttribute('href'), href, src);
+    assert.equal(await a.getAttribute('tabindex'), '-1', src + ' stays out of the tab order (the text link is the keyboard route)');
+  }
+});
+
+test('3D pictures open the example they show', async () => {
+  for (const [hash, src] of [['#ads', 'example/skerry/ads/c2_feed.jpg'], ['#sites', 'assets/props/site-desktop.webp'], ['#agents', 'assets/props/card-4.webp']]) {
+    const { page } = await openPage(null, { width: 1280, height: 800 });
+    await page.goto(srv.url + '/' + hash);
+    await page.waitForFunction(() => document.documentElement.dataset.gl === 'on', null, { timeout: 8000 });
+    await page.waitForFunction(s => { const m = Ocean.props.find(o => o.userData.src === s); return m && m.visible && m.material.opacity > 0.9; }, src, { timeout: 15000 });
+    await page.waitForTimeout(400);
+    const pt = await page.evaluate(s => {
+      const m = Ocean.props.find(o => o.userData.src === s), v = m.position.clone().project(Ocean.cam);
+      return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+    }, src);
+    await page.mouse.move(pt.x, pt.y);
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).cursor), 'pointer', hash + ' hover shows a pointer');
+    await Promise.all([page.waitForURL(u => u.pathname + u.search === PIC_LINKS[src], { timeout: 8000 }), page.mouse.click(pt.x, pt.y)]);
+  }
+});

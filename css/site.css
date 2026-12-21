@@ -57,8 +57,9 @@ h3{font-size:16px;font-weight:600;margin:0 0 2px;color:var(--ink)}
 .ads-flat img{border-radius:6px;aspect-ratio:4/5;object-fit:cover}
 .sites-flat{grid-template-columns:2fr 1fr;align-items:end}
 .agents-flat{grid-template-columns:1fr;gap:0;max-width:420px}
-.agents-flat img{width:88%}
-.agents-flat img:nth-child(even){justify-self:end}
+.flat a{display:block}
+.agents-flat a{width:88%}
+.agents-flat a:nth-child(even){justify-self:end}
 .flat-label{margin-top:0}
 @media(max-width:560px){.ads-flat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 details{border-top:1px solid rgba(255,255,255,.16);padding:10px 0}
