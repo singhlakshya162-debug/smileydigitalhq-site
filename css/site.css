@@ -101,7 +101,7 @@ html.js:not(.no-gl) .chap-nav{display:flex;position:fixed;z-index:5;right:max(va
 .chap-nav button span{color:var(--sun);opacity:0;margin-right:8px;transition:opacity .3s}.chap-nav button[aria-current=step] span{opacity:1}
 .chap-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:4px;border-radius:4px}
 .rail{width:2px;background:rgba(255,255,255,.16);position:relative;border-radius:2px}
-.rail i{position:absolute;left:0;top:0;width:2px;background:var(--sun);border-radius:2px;height:0}
+.rail i{position:absolute;left:0;top:0;width:2px;background:var(--sun);border-radius:2px;height:100%;transform:scaleY(0);transform-origin:0 0}
 html.js:not(.no-gl) .scrollhint{display:flex;position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);font-size:12px;color:var(--soft);flex-direction:column;align-items:center;gap:8px;transition:opacity .5s}
 .scrollhint i{width:1px;height:34px;background:linear-gradient(var(--sun),transparent);animation:drip 2s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}

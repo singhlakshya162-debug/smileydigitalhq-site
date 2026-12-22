@@ -31,7 +31,7 @@
   }
 
   function paint() {
-    if (rail) rail.style.height = (progress() * 100).toFixed(1) + '%';
+    if (rail) rail.style.transform = 'scaleY(' + progress().toFixed(4) + ')'; // a transform: no page layout on every scroll
     if (hint) hint.style.opacity = progress() > 0.03 ? 0 : 1;
   }
   function setActive(i, fromScrollEvent) {

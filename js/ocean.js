@@ -12,7 +12,6 @@
 
   function start() {
     var T = THREE, SD = window.SD, C = SD.count, cv = document.getElementById('gl');
-    var R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     // small = phone layout; short = a wide but short screen (landscape phone), where the ads go into the text panel
     // portrait tablets take the phone layout too; the same query sits in site.css
     var phone = matchMedia('(max-width:760px), (max-aspect-ratio:4/5)'), small, short;
@@ -21,7 +20,16 @@
     var low = small || (navigator.hardwareConcurrency || 8) <= 4;
     var lost = false;
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; fail(); });
-    R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+    // edge smoothing costs the most where it shows the least: sharp screens that also run the bloom go without
+    var R = new T.WebGLRenderer({ canvas: cv, antialias: low || devicePixelRatio < 1.5, powerPreference: 'high-performance' });
+
+    // How much detail to draw. Starts full; adapt() below lowers it on a device that cannot keep up.
+    var LEVELS = [1, 0.8, 0.65, 0.5], quality = { level: 0, settled: false };
+    function ratio() {
+      // a large sharp screen has more pixels than the scene has detail: 3.2 million a frame is plenty
+      var full = small ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt(3.2e6 / (innerWidth * innerHeight))));
+      return Math.max(Math.min(full, 0.7), full * LEVELS[quality.level]);
+    }
 
     var scene = new T.Scene();
     var pal = [0x1a6596, 0x17628f, 0x145a8a, 0x125486, 0x0f4b7c, 0x0c3f6b, 0x0b3a63, 0x0a345a, 0x0d4670].map(function (c) { return new T.Color(c); });
@@ -154,16 +162,43 @@
         }
       });
     }
-    // textures load when the visitor gets near their chapter; a picture that fails to load never shows.
+    var uploads = [], warm = false, upWait = 0;
+    // the width in pixels a picture is drawn at, with a little to spare
+    function needPx(pm) {
+      var D = small ? 9 : 10, hh = D * Math.tan(cam.fov * Math.PI / 360);
+      return Math.ceil(pm.userData.w / (2 * hh) * innerHeight * Math.min(devicePixelRatio, 2) * (small ? 1.5 : 1.2));
+    }
+    // one picture a frame, nearest chapter first. Pictures for the chapter on screen go at once;
+    // the others wait until the page rests, a few frames apart
+    function uploadNext(f, moving) {
+      if (!uploads.length) return;
+      var i = 0, away = function (u) { return Math.abs(f - u.pm.userData.k); };
+      uploads.forEach(function (u, n) { if (away(u) < away(uploads[i])) i = n; });
+      if (away(uploads[i]) > 0.6 && (moving || --upWait > 0)) return;
+      var x = uploads.splice(i, 1)[0], tex = new T.Texture(x.src), old = x.pm.material.map;
+      // image bitmaps cannot be flipped on upload, so the picture is flipped as it is drawn
+      tex.flipY = false; tex.repeat.y = -1; tex.offset.y = 1; tex.anisotropy = 4; tex.needsUpdate = true;
+      R.initTexture(tex);
+      x.pm.material.map = tex; if (!old) x.pm.material.needsUpdate = true; else old.dispose();
+      x.pm.userData.ok = true; upWait = 3;
+      if (!warm) { warm = true; R.compile(picScene, cam); } // the pictures' shader, before it is first needed
+    }
+    // textures load when the visitor gets near their chapter, and the rest once the page has settled; a picture that fails to load never shows.
     // A picture that also sits in the page's flat version reuses that <img>, so the file is fetched once.
     function loadNear(f) {
       props.forEach(function (pm) {
         var d = pm.userData;
-        if (d.loading || Math.abs(f - d.k) > 1.5) return;
+        if (d.loading || (Math.abs(f - d.k) > 1.5 && lastT < 2.5)) return;
         d.loading = true;
+        // shrunk to the size it is shown at, off the main thread, then queued: uploading a full-size picture
+        // while the page scrolls freezes a phone for a tenth of a second
         var use = function (img) {
-          var tex = new T.Texture(img); tex.anisotropy = 4; tex.needsUpdate = true;
-          pm.material.map = tex; pm.material.needsUpdate = true; d.ok = true;
+          var w = Math.min(img.naturalWidth, needPx(pm)), h = Math.round(w * img.naturalHeight / img.naturalWidth);
+          var add = function (src) { d.tw = w; uploads.push({ pm: pm, src: src }); };
+          if (!window.createImageBitmap) { add(img); return; }
+          Promise.resolve(img.decode ? img.decode() : 0).then(function () {
+            return createImageBitmap(img, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none' });
+          }).then(add, function () { add(img); });
         };
         var fail = function () { d.ok = false; d.fail = true; placeProps(); };
         var el = document.querySelector('.flat img[src="' + d.src + '"]');
@@ -176,18 +211,22 @@
     }
     var chaps = document.querySelectorAll('section.chap');
     // screen y (px) of the header's lowest item, and of chapter k's kicker as it sits when shown (without its fade-in offset)
+    var memo = {}; // positions read from the page, kept for one frame
     function barBottom() {
+      if (memo.bar !== undefined) return memo.bar;
       var b = 0, bar = document.querySelector('header.bar');
       if (bar) for (var i = 0; i < bar.children.length; i++) b = Math.max(b, bar.children[i].getBoundingClientRect().bottom);
-      return b;
+      return (memo.bar = b);
     }
     function kickTop(k) {
+      if (memo[k] !== undefined) return memo[k];
       var s = document.querySelectorAll('section.chap')[k], kk = s && s.querySelector('.kick');
       if (!kk) return null;
       var tf = getComputedStyle(s).transform, dy = tf && tf !== 'none' ? new DOMMatrixReadOnly(tf).m42 : 0;
-      return kk.getBoundingClientRect().top - dy;
+      return (memo[k] = kk.getBoundingClientRect().top - dy);
     }
     function placeProps() {
+      memo = {};
       pose.fov = cam.fov; pose.aspect = innerWidth / innerHeight; pose.updateProjectionMatrix();
       Object.keys(grids).forEach(function (key) {
         var k = +key, g = grids[k][small ? 'small' : 'wide'], u = k / (C - 1), gap = g.gap || 0.18;
@@ -241,18 +280,20 @@
       { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.2, ah: 1.3, ref: 315, gap: 0.1, stag: 0.18, al: talk } });
 
     // bloom on capable devices; a second pass draws the mascot on top
-    var composer = null;
+    var composer = null, bloom = null;
     if (!low && T.EffectComposer && T.UnrealBloomPass) {
       composer = new T.EffectComposer(R);
       composer.addPass(new T.RenderPass(scene, cam));
       var gp = new T.RenderPass(guideScene, cam); gp.clear = false; gp.clearDepth = true; composer.addPass(gp);
-      composer.addPass(new T.UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), 0.7, 0.5, 0.8));
+      bloom = new T.UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), 0.7, 0.5, 0.8); composer.addPass(bloom);
     }
     function size() {
       var w = innerWidth, h = innerHeight; mode();
-      R.setSize(w, h, false); cam.fov = small ? 62 : 52; cam.aspect = w / h; cam.updateProjectionMatrix();
-      if (composer) composer.setSize(w, h);
+      var pr = ratio(); R.setPixelRatio(pr); R.setSize(w, h, false); cam.fov = small ? 62 : 52; cam.aspect = w / h; cam.updateProjectionMatrix();
+      if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr / 2, h * pr / 2); } // a glow is blurry: half size looks the same
       placeProps();
+      // a much larger window needs sharper pictures
+      props.forEach(function (pm) { var d = pm.userData; if (d.ok && d.tw < d.px * d.aspect * 0.99 && needPx(pm) > d.tw * 1.3) { d.tw = Infinity; d.loading = false; } });
     }
     addEventListener('resize', size); size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeProps); // the kicker moves once web fonts arrive
@@ -299,9 +340,27 @@
       }
     }
 
-    function frame() {
+    // Watches the real time between frames. Two slow spells in a row (under about 48 a second) lower the detail one
+    // step. If the lowest step is no faster, the device limits its own frame rate (battery saver): full detail returns.
+    var gaps = [], lastNow = 0, slowRuns = 0, firstMed = 0, locked = false;
+    function adapt(now) {
+      var g = now - lastNow; lastNow = now;
+      if (locked || now < 2500 || g > 400) return;
+      gaps.push(g); if (gaps.length < 40) return;
+      var med = gaps.sort(function (a, b) { return a - b; })[20]; gaps = [];
+      if (med <= 21) { slowRuns = 0; quality.settled = true; return; }
+      if (++slowRuns < 2) return;
+      slowRuns = 0; quality.settled = false; if (!firstMed) firstMed = med;
+      if (quality.level < LEVELS.length - 1) quality.level++;
+      else { locked = quality.settled = true; if (med < firstMed * 0.85) return; quality.level = 0; }
+      size();
+    }
+
+    function frame(now) {
       requestAnimationFrame(frame);
+      if (now) adapt(now);
       if (!vis || lost || root.classList.contains('no-gl')) return;
+      memo = {};
       var t = clock.getElapsedTime(), still = SD.reduced, dt = Math.min(0.1, t - lastT); lastT = t;
       // with reduced motion the camera jumps from chapter to chapter instead of flying with the scroll
       var target = still ? Math.max(0, SD.active()) / (C - 1) : SD.progress();
@@ -316,7 +375,7 @@
       var f = p * (C - 1), a = Math.floor(f), b = Math.min(C - 1, a + 1);
       bg.copy(pal[a]).lerp(pal[b], f - a); scene.fog.color.copy(bg);
       rays.position.set(cam.position.x, cam.position.y, cam.position.z - 6);
-      rays.children.forEach(function (m, i) { m.material.opacity = (0.13 + 0.08 * Math.sin(t * 0.4 + i * 1.7)) * (1 - p * 0.6); });
+      rays.children.forEach(function (m, i) { m.material.opacity = (0.13 + 0.08 * Math.sin(t * 0.4 + i * 1.7)) * (1 - p * 0.6); m.visible = quality.level < 2 || i % 2 === 0; });
       rings.forEach(function (m) {
         var near = Math.abs(f - m.userData.k);
         // on the picture chapters the ring would only peek out from behind them
@@ -324,7 +383,7 @@
         m.material.uniforms.color.value.set(near < 0.5 ? 0xf6c945 : 0xffffff);
         if (!still) m.rotation.z = t * 0.15 * (m.userData.k % 2 ? 1 : -1);
       });
-      loadNear(f);
+      loadNear(f); uploadNext(f, Math.abs(target - p) > 0.002);
       props.forEach(function (m) {
         var d = m.userData, nearK = short ? 0 : Math.max(0, 1 - Math.abs(f - d.k) * 1.6);
         m.material.opacity = nearK; m.visible = d.ok && nearK > 0.01;
@@ -344,12 +403,12 @@
       day.material.opacity = 0.55 * Math.pow(Math.max(0, 1 - p * 1.7), 1.2); day.visible = day.material.opacity > 0.01; // gone by the deeper half
       for (var i = 0; i < frameFns.length; i++) frameFns[i](t, p, target);
       R.autoClear = false;
-      if (composer) composer.render();
+      if (composer && quality.level < 2) composer.render();
       else { R.clear(); R.render(scene, cam); R.clearDepth(); R.render(guideScene, cam); }
       R.clearDepth(); R.render(picScene, cam);
     }
 
-    window.Ocean = { scene: scene, guideScene: guideScene, picScene: picScene, cam: cam, curve: curve, props: props, onFrame: function (fn) { frameFns.push(fn); },
+    window.Ocean = { scene: scene, guideScene: guideScene, picScene: picScene, cam: cam, curve: curve, props: props, quality: quality, onFrame: function (fn) { frameFns.push(fn); },
       barBottom: barBottom, kickTop: kickTop, get small() { return small; }, get short() { return short; } };
     root.dataset.gl = 'on';
     frame();
