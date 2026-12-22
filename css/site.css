@@ -3,11 +3,13 @@
    html.js:not(.no-gl) turns it into the full-screen journey: one chapter per screen over the 3D water. */
 :root{
   color-scheme:dark;
-  --ink:#f2f8fc; --soft:#b9d4e6; --dim:#7fa6c2; --sun:#f6c945; --deep:#06223a; --navy:#0b3d63;
+  --ink:#f2f8fc; --soft:#b9d4e6; --dim:#a3c3d9; --sun:#f6c945; --deep:#06223a; --navy:#0b3d63;
   --gut:max(4vw,16px);
   --bar-h:76px;
   --bottom:clamp(28px,6vh,64px);
+  --out:cubic-bezier(.16,1,.3,1);
 }
+::selection{background:var(--sun);color:#06223a}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--deep)}
 body{margin:0;color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;
@@ -21,8 +23,8 @@ img{max-width:100%;height:auto;display:block}
   font-size:14px;background:linear-gradient(180deg,rgba(6,34,58,.85),rgba(6,34,58,0))}
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;white-space:nowrap}.logo svg{width:28px;height:28px;flex:none}
 .count{color:var(--soft);font-variant-numeric:tabular-nums;letter-spacing:.02em;visibility:hidden}.count b{color:var(--ink);font-weight:600}
-.bar .cta{justify-self:end;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
-.bar .cta:hover{background:rgba(255,255,255,.1)}
+.bar .cta{justify-self:end;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;transition:background .25s,border-color .25s}
+.bar .cta:hover{background:var(--sun);border-color:var(--sun);color:#0b2f4a}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--sun);outline-offset:3px;border-radius:4px}
 @media(max-width:420px){.bar{grid-template-columns:1fr auto;font-size:13px}.count{display:none}}
 
@@ -37,13 +39,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .kick b{color:var(--sun);font-weight:600}
 .kick::after{content:"";width:48px;height:1px;background:rgba(255,255,255,.3);order:1}
 .kick em{font-style:normal;order:2}
-h1,h2{font-weight:300;letter-spacing:-.025em;line-height:1.06;margin:0 0 18px;font-size:clamp(34px,5.4vw,64px);outline:none}
+h1,h2{font-weight:300;letter-spacing:-.025em;line-height:1.06;margin:0 0 18px;font-size:clamp(34px,5.4vw,64px);outline:none;text-wrap:balance}
+h1{font-size:clamp(36px,5.6vw,70px);letter-spacing:-.032em;line-height:1.02}
+#pilot-h span{display:inline-block;white-space:nowrap}
 h3{font-size:16px;font-weight:600;margin:0 0 2px;color:var(--ink)}
-.panel p{margin:0 0 12px;color:var(--soft);max-width:56ch}
+.panel p{margin:0 0 12px;color:var(--soft);max-width:56ch;text-wrap:pretty}
 .row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:20px 0 6px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--sun);color:#0b2f4a;font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--sun);color:#0b2f4a;font-weight:700;text-decoration:none;
+  box-shadow:0 10px 28px -10px rgba(3,20,36,.7);transition:background .25s var(--out),transform .25s var(--out),box-shadow .25s var(--out)}
+.btn:hover{background:#ffd968;transform:translateY(-2px);box-shadow:0 16px 32px -10px rgba(3,20,36,.75)}
+.btn:active{transform:none}
 .btn:focus-visible{outline-color:#fff}
-.link{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--sun);padding-bottom:2px}
+.link{color:var(--ink);font-weight:600;text-decoration:none;padding-bottom:3px;
+  background:linear-gradient(var(--sun),var(--sun)) 0 100%/100% 1.5px no-repeat;transition:background-size .35s var(--out),color .25s}
+.link:hover{color:var(--sun);background-size:100% 3px}
 .services,.rules,.list{list-style:none;padding:0;margin:18px 0 12px;display:grid;gap:14px;max-width:600px}
 .services li,.rules li{padding-left:22px;position:relative}
 .services li::before,.rules li::before,.list li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--sun)}
@@ -66,24 +75,28 @@ details{border-top:1px solid rgba(255,255,255,.16);padding:10px 0}
 details:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
 summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--sun);font-weight:400}
-details[open] summary::after{content:"−"}
+summary{transition:color .25s}
+summary:hover{color:var(--sun)}
+summary::after{content:"";flex:none;align-self:center;width:13px;height:13px;transition:transform .35s var(--out);
+  background:linear-gradient(var(--sun),var(--sun)) 50%/100% 1.5px no-repeat,linear-gradient(var(--sun),var(--sun)) 50%/1.5px 100% no-repeat}
+details[open] summary::after{transform:rotate(45deg)}
 details p{margin:8px 0 2px!important}
 .addr{display:flex;align-items:center;gap:12px;margin:14px 0 6px;flex-wrap:wrap}
 .addr span{font-weight:600;word-break:break-all}
-.copy{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;cursor:pointer}
+.copy{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;cursor:pointer;transition:border-color .25s,color .25s}
+.copy:hover{border-color:var(--sun);color:var(--sun)}
 
 /* ---------- the journey (JS + WebGL) ---------- */
 html.js:not(.no-gl) body{background:var(--deep)}
 html.js:not(.no-gl) #gl{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0;
   background:radial-gradient(120% 90% at 50% 0%,#1f6fa3 0%,#0b3d63 45%,#06223a 100%)}
 html.js:not(.no-gl) .shade{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(0deg,rgba(4,24,42,.8) 0%,rgba(4,24,42,0) 50%),linear-gradient(180deg,rgba(4,24,42,.45) 0%,rgba(4,24,42,0) 16%)}
+  background:linear-gradient(0deg,rgba(4,24,42,.8) 0%,rgba(4,24,42,0) 50%),linear-gradient(90deg,rgba(4,24,42,.34) 0%,rgba(4,24,42,0) 52%)}
 html.js:not(.no-gl) .bar{background:none}
 html.js .count{visibility:visible}
 html.js:not(.no-gl) .chap-nav{display:flex;position:fixed;z-index:5;right:max(var(--gut),env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);gap:16px;align-items:stretch}
 .chap-nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;text-align:right}
-.chap-nav button{all:unset;cursor:pointer;display:block;padding:6px 0;font-size:13px;color:var(--dim);transition:color .3s;min-height:28px}
+.chap-nav button{all:unset;box-sizing:border-box;width:100%;text-align:right;font-variant-numeric:tabular-nums;cursor:pointer;display:block;padding:6px 0;font-size:13px;color:var(--dim);transition:color .3s;min-height:28px}
 .chap-nav button:hover,.chap-nav button[aria-current=step]{color:var(--ink)}
 .chap-nav button span{color:var(--sun);opacity:0;margin-right:8px;transition:opacity .3s}.chap-nav button[aria-current=step] span{opacity:1}
 .chap-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:4px;border-radius:4px}
@@ -100,8 +113,9 @@ html.js:not(.no-gl) .chap{position:absolute;left:max(var(--gut),env(safe-area-in
   opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease,visibility 0s .6s}
 html.js:not(.no-gl) .chap{text-shadow:0 1px 14px rgba(4,24,42,.7)}
 html.js:not(.no-gl) .chap .btn{text-shadow:none}
-html.js:not(.no-gl) .chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .1s,transform .7s ease .1s,visibility 0s;pointer-events:auto}
-html.js:not(.no-gl) .panel{flex:1 1 auto;min-height:0;overflow:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+html.js:not(.no-gl) .chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease .1s,transform .9s var(--out) .1s,visibility 0s;pointer-events:auto}
+html.js:not(.no-gl) .panel{flex:1 1 auto;min-height:0;overflow:auto;padding:0 6px 28px 0;margin-bottom:-20px;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 html.js:not(.no-gl) .flat{display:none}
 html.js:not(.no-gl) #track{height:calc(9 * 120vh)}
 @media(max-width:760px),(max-aspect-ratio:4/5){
@@ -123,4 +137,4 @@ html.js:not(.no-gl) #track{height:calc(9 * 120vh)}
 @media(max-height:520px){h1,h2{font-size:clamp(26px,4.2vw,40px);margin-bottom:10px}:root{--bar-h:64px;--bottom:16px}.bar{padding-top:12px}}
 /* nine chapters: a compact chapter list so it fits between the header and the bottom of a short screen */
 @media(max-height:520px){.chap-nav ol{gap:0}.chap-nav button{min-height:24px;padding:0;line-height:24px}}
-@media(prefers-reduced-motion:reduce){html.js .chap,html.js .chap.on{transition:none;transform:none}.scrollhint i{animation:none}}
+@media(prefers-reduced-motion:reduce){.btn,.link,summary::after{transition:none}.btn:hover{transform:none}html.js .chap,html.js .chap.on{transition:none;transform:none}.scrollhint i{animation:none}}

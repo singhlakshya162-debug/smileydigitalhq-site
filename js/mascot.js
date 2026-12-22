@@ -9,17 +9,19 @@
 
   var cam = O.cam, C = SD.count;
   var g = { root: null, fins: [], tail: null, spikes: null, body: null, eyes: [], shines: [], turn: 0, lag: 0, last: 0 };
-  var hemi = new T.HemisphereLight(0xd6ecf8, 0x123a5c, 0.62);
-  var sun = new T.DirectionalLight(0xffffff, 0.78), lineLight = new T.PointLight(0xffd46a, 0.45, 7, 1.6);
-  O.guideScene.add(hemi, sun, sun.target, lineLight);
+  // Warm light from below keeps the yellow a yellow (blue light from below turns it olive);
+  // the water shows as a blue edge from behind instead.
+  var hemi = new T.HemisphereLight(0xffffff, 0xd2b070, 0.8);
+  var sun = new T.DirectionalLight(0xffffff, 0.32), rim = new T.DirectionalLight(0x6cc4ff, 0.36), lineLight = new T.PointLight(0xffd46a, 0.3, 7, 1.6);
+  O.guideScene.add(hemi, sun, sun.target, rim, rim.target, lineLight);
 
-  var COLS = { Body: 0xf6c945, Ink: 0x0b3d63, Shine: 0xffffff, Fin: 0xeef7ff, Blush: 0xf29a52, Spike: 0xfff3cf };
+  var COLS = { Body: 0xf6c945, Ink: 0x0b3d63, Shine: 0xffffff, Fin: 0xc9e0ee, Blush: 0xf29a52, Spike: 0xfff3cf };
   new T.GLTFLoader().load('assets/puffer.glb', function (gltf) {
     gltf.scene.traverse(function (o) {
       if (!o.isMesh) return;
       var n = o.material.name, shine = n === 'Shine';
       o.material = new T.MeshStandardMaterial({ color: COLS[n] || 0xffffff, roughness: n === 'Ink' ? 0.3 : 0.55, metalness: 0,
-        emissive: shine ? 0xffffff : 0x000000, emissiveIntensity: shine ? 0.5 : 0 });
+        emissive: shine ? 0xffffff : n === 'Fin' ? 0x2b5f86 : 0x000000, emissiveIntensity: shine ? 0.5 : n === 'Fin' ? 0.22 : 0 });
     });
     var r = gltf.scene.getObjectByName('Smiley') || gltf.scene;
     ['FinL', 'FinR'].forEach(function (n, i) { var o = r.getObjectByName(n); if (o) g.fins.push({ o: o, q: o.quaternion.clone(), s: i ? 1 : -1 }); });
@@ -70,12 +72,15 @@
       else { fitS = Math.max(0.5, rA / Rp); cy = (top + bot) / 2; }
       ax0 = (cx - W / 2) / ppu; ay0 = (H / 2 - cy) / ppu;
     }
-    var ax = small ? ax0 + e1 * (hw * 1.35 - ax0) : 1.5 + e1 * 1.0, ay = small ? ay0 + e1 * (0.2 - ay0) + bob : 0.8 - e1 * 2.5 + bob;
+    // wide screens: larger on the first and last screens, smaller under the pictures, which are the point there
+    var home = small || short ? 0 : smooth(Math.max(0, 1 - Math.min(f, C - 1 - f) * 1.8)), big = 1 + 0.34 * home - 0.3 * e1;
+    var ax = small ? ax0 + e1 * (hw + 1.9 - ax0) : 1.5 + home * 0.35 + e1 * 1.0, ay = small ? ay0 + e1 * (0.2 - ay0) + bob : 0.8 - e1 * 3.1 + bob;
+    g.root.visible = !(small && e1 > 0.98);
     // wide screens: stay between the text and the chapter list (tablets in landscape have little room there)
     if (!small && !short) {
       var nv = document.querySelector('.chap-nav ol'), nr = nv && nv.getBoundingClientRect(), ch = document.querySelector('section.chap');
       if (nr && nr.width && ch) {
-        var R = 1.05, l0 = ((ch.getBoundingClientRect().right + 12) / innerWidth * 2 - 1) * hw, r0 = ((nr.left - 12) / innerWidth * 2 - 1) * hw;
+        var R = 1.05 * big, l0 = ((ch.getBoundingClientRect().right + 12) / innerWidth * 2 - 1) * hw, r0 = ((nr.left - 12) / innerWidth * 2 - 1) * hw;
         // too narrow for the puffer: shrink it to fit and centre it in the gap
         if (r0 - l0 < 2 * R) { fitS = Math.max(0.6, (r0 - l0) / (2 * R)); ax = (l0 + r0) / 2; }
         else ax = Math.min(Math.max(ax, l0 + R), r0 - R);
@@ -83,7 +88,7 @@
     }
     // short landscape screens: between the narrowed text and the chapter list
     if (short) { ax = 0.38 * hw; ay = 0.05 * hw / cam.aspect + bob; }
-    g.root.scale.setScalar((small || short ? 1.15 : 1.4) * fitS);
+    g.root.scale.setScalar((small || short ? 1.15 : 1.4 * big) * fitS);
     g.root.position.set(cam.position.x - me[8] * d + me[0] * ax + me[4] * ay,
       cam.position.y - me[9] * d + me[1] * ax + me[5] * ay,
       cam.position.z - me[10] * d + me[2] * ax + me[6] * ay);
@@ -115,6 +120,7 @@
     g.shines.forEach(function (o) { o.visible = bl > 0.5; });
 
     sun.position.set(g.root.position.x - 3, g.root.position.y + 8, g.root.position.z + 4); sun.target.position.copy(g.root.position);
+    rim.position.set(g.root.position.x + 5, g.root.position.y - 2, g.root.position.z - 6); rim.target.position.copy(g.root.position);
     lineLight.position.copy(pt);
   });
 

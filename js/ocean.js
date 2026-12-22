@@ -1,6 +1,6 @@
 // The 3D ocean behind the chapters: a glowing line the camera flies along, rings at each chapter,
 // drifting particles, light rays and the floating pictures at chapters 1 to 3.
-// Exposes window.Ocean = { scene, guideScene, cam, curve, props, small, short, onFrame(fn), barBottom(), kickTop(k) }; small and short follow the window size.
+// Exposes window.Ocean = { scene, guideScene, picScene, cam, curve, props, small, short, onFrame(fn), barBottom(), kickTop(k) }; small and short follow the window size.
 // On any failure (no WebGL, missing three.js, context lost) it adds html.no-gl and the page goes stacked.
 (function () {
   var root = document.documentElement;
@@ -34,17 +34,45 @@
     var P = [];
     for (var i = 0; i <= 46; i++) P.push(new T.Vector3(Math.sin(i * 0.55) * 5.5 + Math.sin(i * 0.21) * 3, Math.cos(i * 0.37) * 2.4 - i * 0.35, -i * 11));
     var curve = new T.CatmullRomCurve3(P, false, 'catmullrom', 0.5);
-    var core = new T.Mesh(new T.TubeGeometry(curve, 1400, 0.045, 8, false), new T.MeshBasicMaterial({ color: new T.Color(1.0, 0.86, 0.42) }));
-    var glow = new T.Mesh(new T.TubeGeometry(curve, 700, 0.2, 10, false), new T.MeshBasicMaterial({ color: 0xf6c945, transparent: true, opacity: 0.18, blending: T.AdditiveBlending, depthWrite: false }));
-    scene.add(core, glow);
+    // The line's own material. It dims where there are words (fade: see lineFade below), its halo softens to nothing
+    // at the edges instead of ending in a hard band, and slow pulses of light travel along it, the way forward.
+    var fade = { ax: { value: new T.Vector4(-2, -1, 1e5, 1e6) }, ay: { value: new T.Vector4(-2, -1, 1e5, 1e6) }, time: { value: 0 }, dim: { value: 1 }, low: { value: new T.Vector2(0.12, 0.02) } };
+    function lineMat(color, opacity, soft, add, start) {
+      return new T.ShaderMaterial({
+        uniforms: { color: { value: new T.Color(color) }, opacity: { value: opacity }, soft: { value: soft }, fogColor: { value: null }, fogDensity: { value: 0.028 },
+          ax: fade.ax, ay: fade.ay, time: fade.time, low: fade.low, dim: fade.dim, start: { value: start || 1e-6 } },
+        vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normalMatrix * normal; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; gl_Position = projectionMatrix * mv; }',
+        fragmentShader: [
+          'uniform vec3 color; uniform vec3 fogColor; uniform float opacity; uniform float soft; uniform float fogDensity; uniform float time; uniform vec4 ax; uniform vec4 ay; uniform vec2 low; uniform float start; uniform float dim;',
+          'varying vec2 vUv; varying vec3 vN; varying vec3 vV;',
+          'void main(){',
+          '  float facing = abs(dot(normalize(vN), normalize(vV)));',
+          '  float a = opacity * mix(clamp(facing / max(fwidth(facing) * 1.5, 1e-4), 0.0, 1.0), pow(facing, 3.0), soft);',
+          '  float q = (fract(vUv.x * 34.0 - time * 0.22) - 0.5) * 9.0, pulse = exp(-q * q) * step(0.0, time) * step(1e-4, start);', // the line only, not the rings,
+          '  float d = length(vV), f = 1.0 - exp(-fogDensity * fogDensity * d * d);',
+          '  a *= smoothstep(0.0, start, vUv.x) * dim;', // the line fades in where it begins
+          '  vec2 px = gl_FragCoord.xy;',
+          '  a *= mix(low.x, 1.0, smoothstep(ax.x, ax.y, px.x)) * mix(1.0, low.y, smoothstep(ax.z, ax.w, px.x));',
+          '  a *= mix(low.y, 1.0, smoothstep(ay.x, ay.y, px.y)) * mix(1.0, low.y, smoothstep(ay.z, ay.w, px.y));',
+          '  vec3 c = mix(color, vec3(1.0, 0.98, 0.9), pulse * 0.55);',
+          add ? '  a *= (1.0 - f) * (1.0 + pulse * 1.2);' : '  c = mix(c, fogColor, f);',
+          '  gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));',
+          '}'].join('\n'),
+        extensions: { derivatives: true }, transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending,
+      });
+    }
+    var core = new T.Mesh(new T.TubeGeometry(curve, 1400, 0.042, 8, false), lineMat(0xffd968, 1, 0, false, 0.012));
+    var glow = new T.Mesh(new T.TubeGeometry(curve, 700, 0.3, 20, false), lineMat(0xf6c945, 0.4, 1, true, 0.012));
+    core.material.uniforms.fogColor.value = glow.material.uniforms.fogColor.value = scene.fog.color;
+    scene.add(glow, core);
 
     // a soft ring of light where each chapter sits on the line
     var U = function (k) { return 0.02 + k * (0.9 / (C - 1)); };
-    var ringMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false });
     var rings = [];
     for (var k = 1; k < C; k++) {
       var u = U(k) + 0.012, p0 = curve.getPointAt(u), tg = curve.getTangentAt(u);
-      var m = new T.Mesh(new T.TorusGeometry(1.4, 0.025, 8, 96), ringMat.clone());
+      var m = new T.Mesh(new T.TorusGeometry(1.4, 0.075, 12, 128), lineMat(0xffffff, 0.55, 1, true));
+      m.material.uniforms.fogColor.value = scene.fog.color;
       m.position.copy(p0); m.lookAt(p0.clone().add(tg)); m.userData.k = k; scene.add(m); rings.push(m);
     }
 
@@ -69,11 +97,19 @@
     var hg = rx.createLinearGradient(0, 0, 64, 0); hg.addColorStop(0, 'rgba(0,0,0,1)'); hg.addColorStop(0.5, 'rgba(0,0,0,0)'); hg.addColorStop(1, 'rgba(0,0,0,1)');
     rx.globalCompositeOperation = 'destination-out'; rx.fillStyle = hg; rx.fillRect(0, 0, 64, 256);
     var rayTex = new T.CanvasTexture(rc), rays = new T.Group();
-    for (var r = 0; r < 9; r++) {
+    var RN = low ? 5 : 8; // fewer on small or slow devices: each ray covers a lot of the screen
+    for (var r = 0; r < RN; r++) {
       var ray = new T.Mesh(new T.PlaneGeometry(2.2 + Math.random() * 3, 46), new T.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
-      ray.position.set((r - 4) * 5.5 + Math.random() * 3, 14, -14 - Math.random() * 20); ray.rotation.z = -0.28 + Math.random() * 0.12; ray.rotation.y = Math.random() * 0.6 - 0.3;
+      ray.position.set((r - (RN - 1) / 2) * (44 / (RN - 1)) + Math.random() * 3, 14, -14 - Math.random() * 20); ray.rotation.z = -0.28 + Math.random() * 0.12; ray.rotation.y = Math.random() * 0.6 - 0.3;
       rays.add(ray);
     }
+    // daylight at the surface: a wide soft glow the rays come from
+    var sc = document.createElement('canvas'); sc.width = sc.height = 256;
+    var sx = sc.getContext('2d'), sg = sx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    sg.addColorStop(0, 'rgba(190,232,255,.75)'); sg.addColorStop(0.42, 'rgba(120,196,236,.4)'); sg.addColorStop(0.8, 'rgba(70,150,205,.1)'); sg.addColorStop(1, 'rgba(70,150,205,0)');
+    sx.fillStyle = sg; sx.fillRect(0, 0, 256, 256);
+    var day = new T.Mesh(new T.PlaneGeometry(66, 42), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    day.position.set(9, 21, -36); rays.add(day);
     scene.add(rays);
 
     var camAt = function (pp, out) {
@@ -89,6 +125,19 @@
     // al = 'l'/'r' per picture: align it left or right in its column and push it out by stag (a conversation).
     // Separate values for phones and wide screens. On wide screens the group shrinks, if it must, to fit between
     // the text and the chapter list (tablets in landscape).
+    // Pictures have a scene of their own, drawn last: the bloom, the fog and the line never touch them.
+    var picScene = new T.Scene();
+    // a unit plane with rounded corners, for pictures that are plain rectangles (r = radius as a fraction of the width)
+    function rounded(aspect, r) {
+      var s = new T.Shape(), h = r * aspect;
+      s.moveTo(r, 0); s.lineTo(1 - r, 0); s.quadraticCurveTo(1, 0, 1, h); s.lineTo(1, 1 - h); s.quadraticCurveTo(1, 1, 1 - r, 1);
+      s.lineTo(r, 1); s.quadraticCurveTo(0, 1, 0, 1 - h); s.lineTo(0, h); s.quadraticCurveTo(0, 0, r, 0);
+      return new T.ShapeGeometry(s, 8).translate(-0.5, -0.5, 0); // its uv is the 0..1 position, taken before the move
+    }
+    // one soft shadow shared by the ads and the website pictures (the chat cards have theirs painted in)
+    var sh = document.createElement('canvas'); sh.width = sh.height = 128;
+    var hx = sh.getContext('2d'); hx.shadowColor = 'rgba(3,20,36,1)'; hx.shadowBlur = 22; hx.shadowOffsetX = 300; hx.fillRect(24 - 300, 24, 80, 80);
+    var shTex = new T.CanvasTexture(sh);
     var IL = new T.ImageLoader(), props = [], unit = new T.PlaneGeometry(1, 1), pose = new T.PerspectiveCamera(52, 1, 0.1, 400);
     var grids = {};
     function addProps(k, srcs, grid) {
@@ -96,9 +145,13 @@
       // each source is [file, width, height, link]: the size is known up front, so pictures never shift as others load;
       // the link is where a click on the picture goes (the text links stay the keyboard and screen-reader route)
       srcs.forEach(function (s, j) {
-        var pm = new T.Mesh(unit, new T.MeshBasicMaterial({ color: 0xdadada, transparent: true, opacity: 0 }));
+        var pm = new T.Mesh(/\.jpg$/.test(s[0]) ? rounded(s[1] / s[2], 0.035) : unit, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, fog: false }));
         pm.userData = { k: k, j: j, y: 0, s: j + k, src: s[0], href: s[3], ok: false, aspect: s[1] / s[2], px: s[2] };
-        pm.visible = false; scene.add(pm); props.push(pm);
+        pm.visible = false; pm.userData.lift = 0; pm.renderOrder = 2; picScene.add(pm); props.push(pm);
+        if (k < 3) {
+          var sm = new T.Mesh(unit, new T.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+          sm.visible = false; sm.renderOrder = 1; picScene.add(sm); pm.userData.shadow = sm;
+        }
       });
     }
     // textures load when the visitor gets near their chapter; a picture that fails to load never shows.
@@ -109,7 +162,7 @@
         if (d.loading || Math.abs(f - d.k) > 1.5) return;
         d.loading = true;
         var use = function (img) {
-          var tex = new T.Texture(img); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4; tex.needsUpdate = true;
+          var tex = new T.Texture(img); tex.anisotropy = 4; tex.needsUpdate = true;
           pm.material.map = tex; pm.material.needsUpdate = true; d.ok = true;
         };
         var fail = function () { d.ok = false; d.fail = true; placeProps(); };
@@ -121,6 +174,7 @@
         el.loading = 'eager';
       });
     }
+    var chaps = document.querySelectorAll('section.chap');
     // screen y (px) of the header's lowest item, and of chapter k's kicker as it sits when shown (without its fade-in offset)
     function barBottom() {
       var b = 0, bar = document.querySelector('header.bar');
@@ -171,20 +225,20 @@
           var lx = x0 + (al === 'l' ? z.w / 2 - (g.stag || 0) : al === 'r' ? colW[z.c] - z.w / 2 + (g.stag || 0) : colW[z.c] / 2);
           var ax = cx + lx * fit;
           var ay = yc + (y0 - rowH[z.r] / 2 + (g.jit ? (z.c % 2 ? -g.jit : g.jit) : 0)) * fit;
-          pm.scale.set(z.w * fit, z.h * fit, 1);
+          pm.scale.set(z.w * fit, z.h * fit, 1); pm.userData.w = z.w * fit; pm.userData.h = z.h * fit;
           pm.position.set(pose.position.x - pe[8] * D + pe[0] * ax + pe[4] * ay, pose.position.y - pe[9] * D + pe[1] * ax + pe[5] * ay, pose.position.z - pe[10] * D + pe[2] * ax + pe[6] * ay);
           pm.userData.y = pm.position.y;
         });
       });
     }
     addProps(1, [['example/skerry/ads/c1_feed.jpg', 1080, 1350, '/example/skerry/shop/?from=c1'], ['example/skerry/ads/c2_feed.jpg', 1080, 1350, '/example/skerry/shop/?from=c2'], ['example/skerry/ads/c3_feed.jpg', 1080, 1350, '/example/skerry/shop/?from=c3'], ['example/halyard/v1_feed.jpg', 1080, 1350, '/example/halyard/']],
-      { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.3, ah: 2.05, jit: 0.12 } });
+      { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9, jit: 0.12 }, wide: { cols: 2, gx: 0.42, gy: 0.2, ah: 2.6, jit: 0.12 } });
     addProps(2, [['assets/props/site-desktop.webp', 1000, 660, '/example/skerry/shop/?from=c1'], ['assets/props/site-phone.webp', 420, 872, '/example/skerry/shop/?from=c1']],
-      { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.28, ah: 2.2 } });
+      { small: { cols: 2, gx: 0, gy: 0.4, ah: 1.9 }, wide: { cols: 2, gx: 0.42, gy: 0.2, ah: 2.7 } });
     var talk = ['l', 'l', 'r', 'l', 'r'];
     addProps(3, [['assets/props/label.webp', 711, 161, '/example/skerry/agent/'], ['assets/props/card-1.webp', 714, 209, '/example/skerry/agent/'], ['assets/props/card-2.webp', 774, 264, '/example/skerry/agent/'],
       ['assets/props/card-3.webp', 714, 209, '/example/skerry/agent/'], ['assets/props/card-4.webp', 774, 264, '/example/skerry/agent/']],
-      { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.28, ah: 1.05, ref: 315, gap: 0.12, stag: 0.15, al: talk } });
+      { small: { cols: 1, gx: 0, gy: 0.39, ah: 1.05, ref: 315, gap: 0.07, stag: 0.14, al: talk }, wide: { cols: 1, gx: 0.42, gy: 0.2, ah: 1.3, ref: 315, gap: 0.1, stag: 0.18, al: talk } });
 
     // bloom on capable devices; a second pass draws the mascot on top
     var composer = null;
@@ -215,11 +269,35 @@
       ray.setFromCamera(ndc, cam);
       var live = props.filter(function (m) { return m.visible && m.userData.href && m.material.opacity > 0.5; });
       var hit = ray.intersectObjects(live, false)[0];
-      return hit ? hit.object.userData.href : null;
+      return hit ? hit.object : null;
     }
-    addEventListener('pointermove', function (e) { root.style.cursor = picAt(e) ? 'pointer' : ''; }, { passive: true });
-    addEventListener('click', function (e) { var h = e.button === 0 && picAt(e); if (h) location.href = h; });
+    var over = null;
+    addEventListener('pointermove', function (e) { var m = picAt(e); over = e.pointerType === 'touch' ? null : m; root.style.cursor = m ? 'pointer' : ''; }, { passive: true });
+    document.addEventListener('pointerleave', function () { over = null; });
+    addEventListener('click', function (e) { var m = e.button === 0 && picAt(e); if (m) location.href = m.userData.href; });
     var look = new T.Vector3(), clock = new T.Clock(), lastT = 0;
+
+    // where the line dims, in drawing-buffer pixels: over the text and the chapter list on wide screens,
+    // under the header and from the chapter's kicker down on phones. Eased, so it follows a chapter change softly.
+    var kEdge = null;
+    function lineFade(dt) {
+      var pr = R.getPixelRatio(), W = innerWidth, H = innerHeight, off = 1e6;
+      if (small) {
+        var kt = kickTop(Math.max(0, SD.active())), b = barBottom();
+        if (kt === null) kt = H * 0.4;
+        // on phones the pictures fill the space above the text: the line all but leaves while they show
+        var f = p * (C - 1); fade.dim.value = 1 - 0.85 * Math.max(0, 1 - Math.max(0, Math.abs(f - 2) - 1) * 1.6);
+        kEdge = kEdge === null || SD.reduced ? kt : kEdge + (kt - kEdge) * (1 - Math.pow(0.9, dt * 60));
+        fade.ax.value.set(-2, -1, off, off + 1);
+        fade.ay.value.set((H - kEdge - 6) * pr, (H - kEdge + 70) * pr, (H - b - 40) * pr, (H - b + 4) * pr);
+      } else {
+        fade.dim.value = 1;
+        var ch = chaps[Math.max(0, SD.active())], nv = document.querySelector('.chap-nav ol'), nr = nv && nv.getBoundingClientRect();
+        var r = ch ? ch.getBoundingClientRect().right : 0, l = nr && nr.width ? nr.left : W + 200;
+        fade.ax.value.set((r - 10) * pr, (r + 70) * pr, (l - 170) * pr, (l - 24) * pr);
+        fade.ay.value.set(-2, -1, off, off + 1);
+      }
+    }
 
     function frame() {
       requestAnimationFrame(frame);
@@ -241,8 +319,9 @@
       rays.children.forEach(function (m, i) { m.material.opacity = (0.13 + 0.08 * Math.sin(t * 0.4 + i * 1.7)) * (1 - p * 0.6); });
       rings.forEach(function (m) {
         var near = Math.abs(f - m.userData.k);
-        m.material.opacity = 0.25 + 0.6 * Math.max(0, 1 - near);
-        m.material.color.set(near < 0.5 ? 0xf6c945 : 0xffffff);
+        // on the picture chapters the ring would only peek out from behind them
+        m.material.uniforms.opacity.value = near < 1 && m.userData.k <= 3 && !short ? 0.12 : 0.2 + 0.4 * Math.max(0, 1 - near);
+        m.material.uniforms.color.value.set(near < 0.5 ? 0xf6c945 : 0xffffff);
         if (!still) m.rotation.z = t * 0.15 * (m.userData.k % 2 ? 1 : -1);
       });
       loadNear(f);
@@ -251,15 +330,26 @@
         m.material.opacity = nearK; m.visible = d.ok && nearK > 0.01;
         m.position.y = still ? d.y : d.y + Math.sin(t * 0.6 + d.s) * 0.12;
         m.lookAt(cam.position);
+        // the picture under the pointer comes forward a little
+        d.lift = still ? 0 : d.lift + ((over === m ? 1 : 0) - d.lift) * (1 - Math.pow(0.85, dt * 60));
+        var gr = 1 + d.lift * 0.045; m.scale.set(d.w * gr, d.h * gr, 1);
+        if (d.shadow) {
+          d.shadow.visible = m.visible && nearK > 0.02; d.shadow.material.opacity = nearK * (0.5 + d.lift * 0.2);
+          d.shadow.position.copy(m.position); d.shadow.position.y -= d.h * 0.035; d.shadow.quaternion.copy(m.quaternion);
+          d.shadow.scale.set(d.w * gr * 1.6 * 0.97, d.h * gr * 1.6 * 0.97, 1);
+        }
       });
+      lineFade(dt); fade.time.value = still ? -1 : t;
       if (!still) { dust.rotation.y = Math.sin(t * 0.05) * 0.03; dust.position.y = Math.sin(t * 0.2) * 0.3; }
-      glow.material.opacity = 0.15 + 0.05 * Math.sin(t * 1.3);
+      day.material.opacity = 0.55 * Math.pow(Math.max(0, 1 - p * 1.7), 1.2); day.visible = day.material.opacity > 0.01; // gone by the deeper half
       for (var i = 0; i < frameFns.length; i++) frameFns[i](t, p, target);
+      R.autoClear = false;
       if (composer) composer.render();
-      else { R.autoClear = false; R.clear(); R.render(scene, cam); R.clearDepth(); R.render(guideScene, cam); }
+      else { R.clear(); R.render(scene, cam); R.clearDepth(); R.render(guideScene, cam); }
+      R.clearDepth(); R.render(picScene, cam);
     }
 
-    window.Ocean = { scene: scene, guideScene: guideScene, cam: cam, curve: curve, props: props, onFrame: function (fn) { frameFns.push(fn); },
+    window.Ocean = { scene: scene, guideScene: guideScene, picScene: picScene, cam: cam, curve: curve, props: props, onFrame: function (fn) { frameFns.push(fn); },
       barBottom: barBottom, kickTop: kickTop, get small() { return small; }, get short() { return short; } };
     root.dataset.gl = 'on';
     frame();
